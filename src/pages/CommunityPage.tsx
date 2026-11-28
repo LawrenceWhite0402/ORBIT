@@ -181,7 +181,7 @@ export function CommunityPage() {
             }
           />
         ) : (
-          <div className="grid grid-cols-2 gap-2 px-4 pb-6">
+          <div className="grid grid-cols-2 gap-2 px-4 pb-6 md:gap-3 lg:grid-cols-3">
             {album.map((post) => (
               <Link
                 key={post.id}

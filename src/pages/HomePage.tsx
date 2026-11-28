@@ -11,11 +11,11 @@ export function HomePage() {
 
   return (
     <div>
-      <div className="px-4 pb-3 pt-1">
-        <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-snow)]">
+      <div className="px-4 pb-3 pt-1 lg:px-6 lg:pt-5">
+        <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-snow)] lg:text-[26px]">
           首页
         </h1>
-        <p className="mt-1 text-[13px] text-[var(--color-mist)]">
+        <p className="mt-1 text-[13px] leading-6 text-[var(--color-mist)] lg:text-[14px]">
           已加入社区的更新会汇聚在这里
         </p>
       </div>

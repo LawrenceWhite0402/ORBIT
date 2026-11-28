@@ -1,32 +1,50 @@
 import { MagnifyingGlass, UsersThree } from '@phosphor-icons/react'
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
 import { coverGradient, formatCount } from '../lib/format'
 import { useOrbit } from '../store/OrbitContext'
 
 export function CommunitiesPage() {
   const { searchCommunities, isJoined, joinedIds } = useOrbit()
-  const [query, setQuery] = useState('')
+  const [params, setParams] = useSearchParams()
+  const [query, setQuery] = useState(params.get('q') ?? '')
   const results = useMemo(() => searchCommunities(query), [query, searchCommunities])
+
+  useEffect(() => {
+    setQuery(params.get('q') ?? '')
+  }, [params])
+
+  const onQueryChange = (value: string) => {
+    setQuery(value)
+    const next = new URLSearchParams(params)
+    if (value.trim()) next.set('q', value)
+    else next.delete('q')
+    setParams(next, { replace: true })
+  }
 
   return (
     <div>
-      <div className="px-4 pb-3 pt-1">
-        <h1 className="text-[22px] font-semibold tracking-tight">社区</h1>
-        <p className="mt-1 text-[13px] text-[var(--color-mist)]">
+      <div className="px-4 pb-3 pt-1 lg:px-6 lg:pt-5">
+        <h1 className="text-[22px] font-semibold tracking-tight lg:text-[26px]">社区</h1>
+        <p className="mt-1 text-[13px] leading-6 text-[var(--color-mist)] lg:text-[14px]">
           按明星或组合名称搜索并进入
         </p>
-        <label className="mt-4 flex items-center gap-2 rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-2)] px-3 py-2.5 focus-within:border-[var(--color-orbit)]">
+        <label className="mt-4 flex items-center gap-2 rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-2)] px-3 py-2.5 focus-within:border-[var(--color-orbit)] lg:hidden">
           <MagnifyingGlass size={18} className="text-[var(--color-mist)]" />
           <input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => onQueryChange(e.target.value)}
             placeholder="搜索林澈、北辰七号…"
             className="w-full bg-transparent text-[14px] text-[var(--color-snow)] outline-none placeholder:text-[var(--color-mist)]"
             autoComplete="off"
           />
         </label>
+        {query.trim() && (
+          <p className="mt-3 hidden text-[13px] text-[var(--color-mist)] lg:block">
+            搜索「{query.trim()}」· {results.length} 个社区
+          </p>
+        )}
       </div>
 
       {joinedIds.length > 0 && !query.trim() && (

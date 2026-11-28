@@ -1,26 +1,33 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { BottomNav } from './BottomNav'
+import { RightRail } from './RightRail'
+import { SideNav } from './SideNav'
 import { Toast } from './Toast'
 
-export function AppShell() {
-  return (
-    <div className="flex min-h-[100dvh] items-stretch justify-center px-0 py-0 md:px-6 md:py-8">
-      <div className="relative flex w-full max-w-[430px] flex-col overflow-hidden bg-[var(--color-ink)] shadow-[0_0_0_1px_rgba(42,52,72,0.9),0_30px_80px_rgba(0,0,0,0.45)] md:min-h-[760px] md:max-h-[900px] md:rounded-[28px]">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-40 opacity-70"
-        >
-          <div className="animate-ring absolute left-1/2 top-6 h-28 w-28 -translate-x-1/2 rounded-full border border-[rgba(126,184,255,0.25)]" />
-          <div className="absolute left-1/2 top-[52px] h-10 w-10 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,184,109,0.55),transparent_70%)]" />
-        </div>
+function useMainColumnClass() {
+  const location = useLocation()
+  const [params] = useSearchParams()
+  const onCommunity = location.pathname.startsWith('/community/')
+  const album = onCommunity && params.get('tab') === 'album'
+  // 中文阅读主列偏窄；相册主列更宽
+  return album
+    ? 'w-full max-w-[56rem]'
+    : 'w-full max-w-[42rem]'
+}
 
-        <header className="relative z-10 flex items-center justify-between px-4 pb-2 pt-[max(0.85rem,env(safe-area-inset-top))]">
+export function AppShell() {
+  const mainWidth = useMainColumnClass()
+
+  return (
+    <div className="relative flex min-h-[100dvh] bg-transparent">
+      <SideNav />
+
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between border-b border-[var(--color-line)] px-4 py-3 lg:hidden">
           <div className="flex items-center gap-2.5">
             <img src="/orbit.svg" alt="" className="h-8 w-8 rounded-lg" />
             <div>
-              <div className="text-[15px] font-semibold tracking-wide text-[var(--color-snow)]">
-                星环
-              </div>
+              <div className="text-[15px] font-semibold tracking-wide">星环</div>
               <div className="text-[11px] tracking-[0.14em] text-[var(--color-mist)]">
                 ORBIT
               </div>
@@ -31,15 +38,21 @@ export function AppShell() {
           </div>
         </header>
 
-        <main className="relative z-10 flex min-h-0 flex-1 flex-col">
-          <div className="scroll-y min-h-0 flex-1">
-            <Outlet />
-          </div>
-        </main>
+        <div className="flex min-h-0 flex-1">
+          <main className="scroll-y relative min-w-0 flex-1">
+            <div className={`mx-auto min-h-full px-0 pb-2 pt-1 sm:px-2 lg:px-6 lg:py-6 ${mainWidth}`}>
+              <div className="min-h-full lg:rounded-2xl lg:border lg:border-[var(--color-line)] lg:bg-[rgba(11,15,25,0.55)] lg:shadow-[0_20px_60px_rgba(0,0,0,0.18)]">
+                <Outlet />
+              </div>
+            </div>
+          </main>
+          <RightRail />
+        </div>
 
         <BottomNav />
-        <Toast />
       </div>
+
+      <Toast />
     </div>
   )
 }

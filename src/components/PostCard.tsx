@@ -50,7 +50,7 @@ export function PostCard({
               </h3>
             )}
             <p
-              className={`text-[14px] leading-relaxed text-[#d5dceb] ${
+              className={`text-[14px] leading-7 text-[#d5dceb] lg:text-[15px] ${
                 post.title ? 'mt-1' : ''
               }`}
             >
