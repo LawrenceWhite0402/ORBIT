@@ -224,7 +224,7 @@ export function ComposePage() {
         type="button"
         disabled={submitting}
         onClick={submit}
-        className="btn-stage mt-5 w-full rounded-2xl py-3.5 text-[15px] font-semibold transition disabled:opacity-60"
+        className="btn-stage mt-5 w-full py-3.5 text-[15px] font-semibold transition disabled:opacity-60"
       >
         {submitting ? '发布中…' : kind === 'photo' ? '发布照片' : '发布图文'}
       </button>

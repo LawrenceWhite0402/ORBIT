@@ -32,13 +32,13 @@ export function CommunitiesPage() {
         <p className="mt-1 text-[13px] leading-6 text-[var(--color-stage-muted)] lg:text-[14px]">
           按明星或组合名称搜索并进入
         </p>
-        <label className="mt-4 flex items-center gap-2 rounded-2xl border border-[#ccc] bg-white px-3 py-2.5 shadow-[inset_0_1px_0_#fff] focus-within:border-[#888] lg:hidden">
-          <MagnifyingGlass size={18} className="text-[#666]" />
+        <label className="search-chrome-stage mt-4 flex items-center gap-2 px-3.5 py-2.5 lg:hidden">
+          <MagnifyingGlass size={18} className="text-[#8a8a90]" />
           <input
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="搜索林澈、北辰七号…"
-            className="w-full bg-transparent text-[14px] text-[#111] outline-none placeholder:text-[#888]"
+            className="w-full bg-transparent text-[14px] outline-none"
             autoComplete="off"
           />
         </label>
@@ -64,7 +64,7 @@ export function CommunitiesPage() {
                 <Link
                   key={id}
                   to={`/community/${id}`}
-                  className="rounded-full border border-[#ccc] bg-white px-3 py-1.5 text-[12px] text-[#222] shadow-[inset_0_1px_0_#fff]"
+                  className="btn-chrome-ghost px-3.5 py-1.5 text-[12px] font-medium"
                 >
                   {c.name}
                 </Link>

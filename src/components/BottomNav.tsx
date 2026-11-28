@@ -1,7 +1,7 @@
 import {
   House,
   MagnifyingGlass,
-  PlusCircle,
+  Plus,
   Bell,
   User,
 } from '@phosphor-icons/react'
@@ -11,7 +11,7 @@ import { useOrbit } from '../store/OrbitContext'
 const items = [
   { to: '/', label: '首页', icon: House, end: true },
   { to: '/communities', label: '社区', icon: MagnifyingGlass },
-  { to: '/compose', label: '发布', icon: PlusCircle, emphasize: true },
+  { to: '/compose', label: '发布', icon: Plus, emphasize: true },
   { to: '/messages', label: '消息', icon: Bell },
   { to: '/me', label: '我的', icon: User },
 ] as const
@@ -44,13 +44,16 @@ export function BottomNav() {
                 {({ isActive }) => (
                   <>
                     <span
-                      className={`relative flex h-7 w-7 items-center justify-center ${
-                        emphasize ? 'metal-edge rounded-full bg-[#141414]' : ''
-                      } ${isActive && !emphasize ? 'nav-metal-active rounded-full' : ''}`}
+                      className={`relative flex items-center justify-center ${
+                        emphasize
+                          ? 'btn-circle h-11 w-11 -mt-1'
+                          : `h-7 w-7 ${isActive ? 'nav-metal-active' : ''}`
+                      }`}
                     >
                       <Icon
-                        size={emphasize ? 22 : 21}
+                        size={emphasize ? 18 : 21}
                         weight={isActive || emphasize ? 'fill' : 'regular'}
+                        className={emphasize ? 'relative z-[1] text-[#c8c8ce]' : undefined}
                       />
                       {item.to === '/messages' && unread > 0 && (
                         <span className="absolute -right-1 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full border border-black bg-[linear-gradient(180deg,#fff,#bdbdc4)] px-1 text-[10px] font-bold text-black">

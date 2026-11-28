@@ -102,7 +102,7 @@ export function CommunityPage() {
             <button
               type="button"
               onClick={() => (joined ? leave(community.id) : join(community.id))}
-              className={`shrink-0 rounded-xl px-4 py-2 text-[13px] font-semibold transition ${
+              className={`shrink-0 px-5 py-2 text-[13px] font-semibold transition ${
                 joined ? 'btn-chrome-ghost' : 'btn-chrome'
               }`}
             >
@@ -153,7 +153,7 @@ export function CommunityPage() {
             action={
               <Link
                 to={`/compose?community=${community.id}`}
-                className="btn-stage rounded-xl px-4 py-2.5 text-[13px] font-semibold"
+                className="btn-stage inline-block px-5 py-2.5 text-[13px] font-semibold"
               >
                 发图文
               </Link>
@@ -172,7 +172,7 @@ export function CommunityPage() {
             action={
               <Link
                 to={`/compose?community=${community.id}&kind=photo`}
-                className="btn-stage rounded-xl px-4 py-2.5 text-[13px] font-semibold"
+                className="btn-stage inline-block px-5 py-2.5 text-[13px] font-semibold"
               >
                 上传照片
               </Link>

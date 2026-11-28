@@ -28,7 +28,7 @@ export function HomePage() {
           action={
             <Link
               to="/communities"
-              className="btn-stage mt-1 rounded-xl px-4 py-2.5 text-[13px] font-semibold transition"
+              className="btn-stage mt-1 inline-block px-5 py-2.5 text-[13px] font-semibold transition"
             >
               去搜索社区
             </Link>
@@ -42,7 +42,7 @@ export function HomePage() {
           action={
             <Link
               to="/compose"
-              className="btn-stage mt-1 rounded-xl px-4 py-2.5 text-[13px] font-semibold transition"
+              className="btn-stage mt-1 inline-block px-5 py-2.5 text-[13px] font-semibold transition"
             >
               去发布
             </Link>

@@ -52,7 +52,7 @@ export function RightRail() {
                     ? leave(community.id)
                     : join(community.id)
                 }
-                className={`rounded-xl px-3 py-2 text-[13px] font-medium transition ${
+                className={`px-3 py-2.5 text-[13px] font-medium transition ${
                   isJoined(community.id) ? 'btn-chrome-ghost' : 'btn-chrome'
                 }`}
               >

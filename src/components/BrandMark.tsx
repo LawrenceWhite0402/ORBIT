@@ -1,4 +1,8 @@
-/** 品牌标志：附件金属 logo PNG 原样使用，不做重绘/滤镜/特效。 */
+/**
+ * 品牌标志：使用用户提供的 orbit-logo.png。
+ * public/brand/orbit-logo.png 为字节级原图；
+ * /orbit-logo.png 仅做去空白裁切 + 透明底缩放，不重绘、不改色。
+ */
 export function BrandMark({
   size = 36,
   withWordmark = false,

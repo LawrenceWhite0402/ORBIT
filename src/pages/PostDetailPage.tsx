@@ -237,7 +237,7 @@ export function PostDetailPage() {
           <button
             type="button"
             onClick={submit}
-            className="btn-stage rounded-xl px-3.5 text-[13px] font-semibold"
+            className="btn-stage px-4 text-[13px] font-semibold"
           >
             发送
           </button>

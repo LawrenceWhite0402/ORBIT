@@ -49,7 +49,7 @@ export function SideNav() {
       </div>
 
       <form onSubmit={submitSearch} className="relative mb-5">
-        <label className="metal-edge flex items-center gap-2 rounded-xl bg-[linear-gradient(180deg,#151515,#0a0a0a)] px-3 py-2.5 focus-within:border-[rgba(235,235,240,0.55)]">
+        <label className="search-chrome flex items-center gap-2 px-3.5 py-2.5">
           <MagnifyingGlass size={16} className="text-[var(--color-chrome-dim)]" />
           <input
             value={query}
@@ -112,11 +112,11 @@ export function SideNav() {
                 const active =
                   isActive ||
                   (item.to === '/communities' && onCommunitySurface)
-                return `flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] transition active:scale-[0.99] ${
+                return `flex items-center gap-3 rounded-full px-3 py-2.5 text-[14px] transition active:scale-[0.99] ${
                   active
                     ? 'nav-metal-active font-medium'
                     : emphasize
-                      ? 'metal-edge text-[var(--color-chrome)] hover:bg-[#121212]'
+                      ? 'btn-chrome font-medium'
                       : 'text-[var(--color-chrome-dim)] hover:bg-[#121212] hover:text-[var(--color-chrome)]'
                 }`
               }}

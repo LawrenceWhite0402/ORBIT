@@ -34,6 +34,16 @@ http://127.0.0.1:48217/
 
 窄屏用底部五栏；宽屏为左侧导航（含常驻搜索）+ 中间阅读主列 + 右侧社区/已加入列表，路径相同。
 
+## 视觉资产
+
+用户提供的三张规范原图（字节级原样）在 `public/brand/`：
+
+- `orbit-logo.png` — 四尖星 + 轨道环
+- `orbit-button-pill.png` — 胶囊铬银按键规范
+- `orbit-button-circle.png` — 圆形铬银按键规范
+
+界面用的 `/orbit-logo.png` 仅从原图去空白裁切并缩放，不重绘、不改色。圆形控件可引用 `/orbit-button-circle-ui.png`。
+
 ## 技术栈
 
 Vite · React · TypeScript · Tailwind CSS v4 · React Router · Phosphor Icons
