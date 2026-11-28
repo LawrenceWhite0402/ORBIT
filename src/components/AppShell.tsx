@@ -9,21 +9,19 @@ function useMainColumnClass() {
   const [params] = useSearchParams()
   const onCommunity = location.pathname.startsWith('/community/')
   const album = onCommunity && params.get('tab') === 'album'
-  // 中文阅读主列偏窄；相册主列更宽
-  return album
-    ? 'w-full max-w-[56rem]'
-    : 'w-full max-w-[42rem]'
+  // 中文阅读主列；相册主列更宽。不包手机画板外框。
+  return album ? 'w-full max-w-[56rem]' : 'w-full max-w-[42rem]'
 }
 
 export function AppShell() {
   const mainWidth = useMainColumnClass()
 
   return (
-    <div className="relative flex min-h-[100dvh] bg-transparent">
+    <div className="relative flex h-[100dvh] overflow-hidden">
       <SideNav />
 
-      <div className="relative flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-[var(--color-line)] px-4 py-3 lg:hidden">
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+        <header className="flex shrink-0 items-center justify-between border-b border-[var(--color-line)] px-4 py-3 lg:hidden">
           <div className="flex items-center gap-2.5">
             <img src="/orbit.svg" alt="" className="h-8 w-8 rounded-lg" />
             <div>
@@ -40,10 +38,10 @@ export function AppShell() {
 
         <div className="flex min-h-0 flex-1">
           <main className="scroll-y relative min-w-0 flex-1">
-            <div className={`mx-auto min-h-full px-0 pb-2 pt-1 sm:px-2 lg:px-6 lg:py-6 ${mainWidth}`}>
-              <div className="min-h-full lg:rounded-2xl lg:border lg:border-[var(--color-line)] lg:bg-[rgba(11,15,25,0.55)] lg:shadow-[0_20px_60px_rgba(0,0,0,0.18)]">
-                <Outlet />
-              </div>
+            <div
+              className={`px-0 pb-4 pt-1 sm:px-2 lg:px-8 lg:pb-10 lg:pt-7 ${mainWidth}`}
+            >
+              <Outlet />
             </div>
           </main>
           <RightRail />

@@ -6,7 +6,7 @@ import {
   User,
 } from '@phosphor-icons/react'
 import { useMemo, useState, type FormEvent } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useOrbit } from '../store/OrbitContext'
 
 const items = [
@@ -19,10 +19,14 @@ const items = [
 
 export function SideNav() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { searchCommunities, notices } = useOrbit()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const unread = notices.filter((n) => !n.read).length
+  const onCommunitySurface =
+    location.pathname.startsWith('/community/') ||
+    location.pathname.startsWith('/communities')
 
   const results = useMemo(() => {
     const q = query.trim()
@@ -109,35 +113,45 @@ export function SideNav() {
               key={item.to}
               to={item.to}
               end={'end' in item ? item.end : false}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] transition active:scale-[0.99] ${
-                  isActive
+              className={({ isActive }) => {
+                const active =
+                  isActive ||
+                  (item.to === '/communities' && onCommunitySurface)
+                return `flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] transition active:scale-[0.99] ${
+                  active
                     ? 'bg-[var(--color-ink-3)] font-medium text-[var(--color-orbit)]'
                     : emphasize
                       ? 'text-[var(--color-snow)] hover:bg-[var(--color-ink-3)]'
                       : 'text-[var(--color-mist)] hover:bg-[var(--color-ink-3)] hover:text-[var(--color-snow)]'
                 }`
-              }
+              }}
             >
-              {({ isActive }) => (
-                <>
-                  <span className="relative">
-                    <Icon
-                      size={20}
-                      weight={isActive || emphasize ? 'fill' : 'regular'}
-                      className={
-                        emphasize && !isActive ? 'text-[var(--color-orbit)]' : undefined
-                      }
-                    />
-                    {item.to === '/messages' && unread > 0 && (
-                      <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-star)] px-1 text-[10px] font-bold text-[var(--color-ink)]">
-                        {unread}
-                      </span>
-                    )}
-                  </span>
-                  {item.label}
-                </>
-              )}
+              {({ isActive }) => {
+                const active =
+                  isActive ||
+                  (item.to === '/communities' && onCommunitySurface)
+                return (
+                  <>
+                    <span className="relative">
+                      <Icon
+                        size={20}
+                        weight={active || emphasize ? 'fill' : 'regular'}
+                        className={
+                          emphasize && !active
+                            ? 'text-[var(--color-orbit)]'
+                            : undefined
+                        }
+                      />
+                      {item.to === '/messages' && unread > 0 && (
+                        <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-star)] px-1 text-[10px] font-bold text-[var(--color-ink)]">
+                          {unread}
+                        </span>
+                      )}
+                    </span>
+                    {item.label}
+                  </>
+                )
+              }}
             </NavLink>
           )
         })}
