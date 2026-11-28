@@ -71,7 +71,7 @@ function reducer(state: OrbitState, action: Action): OrbitState {
         ...state,
         joinedIds: [action.communityId, ...state.joinedIds],
         communities: bumpCommunityMembers(state.communities, action.communityId, 1),
-        toast: community ? `已加入「${community.name}」社区` : '已加入社区',
+        toast: community ? `已加入「${community.name}」` : '已加入',
         notices: [
           {
             id: `n-${Date.now()}`,
@@ -93,7 +93,7 @@ function reducer(state: OrbitState, action: Action): OrbitState {
         ...state,
         joinedIds: state.joinedIds.filter((id) => id !== action.communityId),
         communities: bumpCommunityMembers(state.communities, action.communityId, -1),
-        toast: community ? `已退出「${community.name}」社区` : '已退出社区',
+        toast: community ? `已退出「${community.name}」` : '已退出',
       }
     }
     case 'TOGGLE_LIKE_POST': {

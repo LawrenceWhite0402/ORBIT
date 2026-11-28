@@ -42,7 +42,7 @@ export function PostDetailPage() {
         title="帖子不存在"
         description="它可能已被删除，或链接已失效。"
         action={
-          <Link to="/" className="text-[13px] text-[var(--color-orbit)]">
+          <Link to="/" className="text-[13px] text-[#222] underline">
             回首页
           </Link>
         }
@@ -63,59 +63,69 @@ export function PostDetailPage() {
 
   return (
     <div className="pb-28">
-      <div className="px-3 pb-2">
+      <div className="px-3 pb-2 pt-2 lg:px-4">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[13px] text-[var(--color-mist)] hover:bg-[var(--color-ink-3)]"
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[13px] text-[var(--color-stage-muted)] hover:bg-[var(--color-stage-soft)]"
         >
           <ArrowLeft size={16} />
           返回
         </button>
       </div>
 
-      <article className="px-4">
+      <article className="px-4 lg:px-6">
         <div className="flex gap-3">
           <Avatar name={author?.name ?? '?'} hue={author?.avatarHue ?? 200} size={42} />
           <div>
-            <div className="text-[15px] font-semibold">{author?.name}</div>
-            <div className="text-[12px] text-[var(--color-mist)]">
+            <div className="text-[15px] font-semibold text-[var(--color-stage-text)]">
+              {author?.name}
+            </div>
+            <div className="text-[12px] text-[var(--color-stage-muted)]">
               {community?.name} · {formatRelativeTime(post.createdAt)}
             </div>
           </div>
         </div>
         {post.title && (
-          <h1 className="mt-4 text-[20px] font-semibold leading-snug">{post.title}</h1>
+          <h1 className="mt-4 text-[20px] font-semibold leading-snug text-[var(--color-stage-text)]">
+            {post.title}
+          </h1>
         )}
-        <p className="mt-3 text-[15px] leading-relaxed text-[#d8e0f0]">{post.body}</p>
+        <p className="mt-3 text-[15px] leading-7 text-[#222]">{post.body}</p>
         {post.imageUrl && (
           <img
             src={post.imageUrl}
             alt=""
-            className="mt-4 max-h-[420px] w-full rounded-2xl object-cover"
+            className="mt-4 max-h-[420px] w-full rounded-2xl border border-[var(--color-stage-line)] object-cover"
           />
         )}
-        <div className="mt-4 flex items-center gap-3 border-y border-[var(--color-line)] py-3">
+        <div className="mt-4 flex items-center gap-3 border-y border-[var(--color-stage-line)] py-3">
           <button
             type="button"
             onClick={() => toggleLikePost(post.id)}
             className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] ${
-              post.likedByMe ? 'text-[var(--color-rose)]' : 'text-[var(--color-mist)]'
+              post.likedByMe
+                ? 'like-on bg-[#ececec] font-medium'
+                : 'text-[var(--color-stage-muted)]'
             }`}
           >
             <Heart weight={post.likedByMe ? 'fill' : 'regular'} size={18} />
             {formatCount(post.likeCount)} 赞
           </button>
-          <span className="text-[13px] text-[var(--color-mist)]">
+          <span className="text-[13px] text-[var(--color-stage-muted)]">
             {formatCount(post.commentCount)} 评论
           </span>
         </div>
       </article>
 
-      <section className="mt-2 px-4">
-        <h2 className="mb-3 text-[14px] font-semibold">评论</h2>
+      <section className="mt-2 px-4 lg:px-6">
+        <h2 className="mb-3 text-[14px] font-semibold text-[var(--color-stage-text)]">
+          评论
+        </h2>
         {roots.length === 0 && (
-          <p className="mb-4 text-[13px] text-[var(--color-mist)]">还没有评论，来抢沙发。</p>
+          <p className="mb-4 text-[13px] text-[var(--color-stage-muted)]">
+            还没有评论，来抢沙发。
+          </p>
         )}
         <ul className="space-y-4">
           {roots.map((c) => {
@@ -128,11 +138,11 @@ export function PostDetailPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[13px] font-semibold">{u?.name}</span>
-                      <span className="text-[11px] text-[var(--color-mist)]">
+                      <span className="text-[11px] text-[var(--color-stage-muted)]">
                         {formatRelativeTime(c.createdAt)}
                       </span>
                     </div>
-                    <p className="mt-1 text-[14px] leading-relaxed text-[#d5dceb]">
+                    <p className="mt-1 text-[14px] leading-relaxed text-[#2a2a2a]">
                       {c.body}
                     </p>
                     <div className="mt-1.5 flex gap-3">
@@ -141,8 +151,8 @@ export function PostDetailPage() {
                         onClick={() => toggleLikeComment(c.id)}
                         className={`text-[12px] ${
                           c.likedByMe
-                            ? 'text-[var(--color-rose)]'
-                            : 'text-[var(--color-mist)]'
+                            ? 'like-on font-medium'
+                            : 'text-[var(--color-stage-muted)]'
                         }`}
                       >
                         {c.likedByMe ? '已赞' : '赞'} {c.likeCount || ''}
@@ -150,13 +160,13 @@ export function PostDetailPage() {
                       <button
                         type="button"
                         onClick={() => setReplyTo(c.id)}
-                        className="text-[12px] text-[var(--color-mist)]"
+                        className="text-[12px] text-[var(--color-stage-muted)]"
                       >
                         回复
                       </button>
                     </div>
                     {replies.length > 0 && (
-                      <ul className="mt-3 space-y-3 border-l border-[var(--color-line)] pl-3">
+                      <ul className="mt-3 space-y-3 border-l border-[var(--color-stage-line)] pl-3">
                         {replies.map((r) => {
                           const ru = getUser(r.authorId)
                           return (
@@ -172,11 +182,11 @@ export function PostDetailPage() {
                                     <span className="text-[12px] font-semibold">
                                       {ru?.name}
                                     </span>
-                                    <span className="text-[11px] text-[var(--color-mist)]">
+                                    <span className="text-[11px] text-[var(--color-stage-muted)]">
                                       {formatRelativeTime(r.createdAt)}
                                     </span>
                                   </div>
-                                  <p className="mt-0.5 text-[13px] text-[#d5dceb]">
+                                  <p className="mt-0.5 text-[13px] text-[#2a2a2a]">
                                     {r.body}
                                   </p>
                                   <button
@@ -184,8 +194,8 @@ export function PostDetailPage() {
                                     onClick={() => toggleLikeComment(r.id)}
                                     className={`mt-1 text-[11px] ${
                                       r.likedByMe
-                                        ? 'text-[var(--color-rose)]'
-                                        : 'text-[var(--color-mist)]'
+                                        ? 'like-on font-medium'
+                                        : 'text-[var(--color-stage-muted)]'
                                     }`}
                                   >
                                     {r.likedByMe ? '已赞' : '赞'} {r.likeCount || ''}
@@ -205,9 +215,9 @@ export function PostDetailPage() {
         </ul>
       </section>
 
-      <div className="sticky bottom-0 border-t border-[var(--color-line)] bg-[rgba(11,15,25,0.96)] px-3 py-2 backdrop-blur-md">
+      <div className="sticky bottom-0 border-t border-[var(--color-stage-line)] bg-[rgba(243,243,243,0.96)] px-3 py-2 backdrop-blur-md">
         {replyTarget && (
-          <div className="mb-1.5 flex items-center justify-between text-[12px] text-[var(--color-mist)]">
+          <div className="mb-1.5 flex items-center justify-between text-[12px] text-[var(--color-stage-muted)]">
             <span>回复 {getUser(replyTarget.authorId)?.name}</span>
             <button type="button" onClick={() => setReplyTo(null)}>
               取消
@@ -219,7 +229,7 @@ export function PostDetailPage() {
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder={replyTo ? '写回复…' : '写评论…'}
-            className="min-w-0 flex-1 rounded-xl border border-[var(--color-line)] bg-[var(--color-ink-2)] px-3 py-2.5 text-[14px] outline-none focus:border-[var(--color-orbit)]"
+            className="min-w-0 flex-1 rounded-xl border border-[#ccc] bg-white px-3 py-2.5 text-[14px] outline-none focus:border-[#888]"
             onKeyDown={(e) => {
               if (e.key === 'Enter') submit()
             }}
@@ -227,7 +237,7 @@ export function PostDetailPage() {
           <button
             type="button"
             onClick={submit}
-            className="rounded-xl bg-[var(--color-orbit)] px-3.5 text-[13px] font-semibold text-[var(--color-ink)] active:scale-[0.98]"
+            className="btn-stage rounded-xl px-3.5 text-[13px] font-semibold"
           >
             发送
           </button>

@@ -12,7 +12,7 @@ export function Avatar({
   const initial = name.slice(0, 1)
   return (
     <div
-      className="inline-flex shrink-0 items-center justify-center rounded-full text-white font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"
+      className="inline-flex shrink-0 items-center justify-center rounded-full border border-[#bbb] text-white font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]"
       style={{
         width: size,
         height: size,

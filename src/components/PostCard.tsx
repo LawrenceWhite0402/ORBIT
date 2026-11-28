@@ -17,27 +17,27 @@ export function PostCard({
   const community = getCommunity(post.communityId)
 
   return (
-    <article className="border-b border-[var(--color-line)] px-4 py-4 animate-rise">
+    <article className="border-b border-[var(--color-stage-line)] px-4 py-4 animate-rise lg:px-6">
       <div className="flex gap-3">
         <Avatar name={author?.name ?? '?'} hue={author?.avatarHue ?? 200} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="text-[14px] font-semibold text-[var(--color-snow)]">
+            <span className="text-[14px] font-semibold text-[var(--color-stage-text)]">
               {author?.name ?? '未知用户'}
             </span>
             {post.isOfficial && (
-              <span className="rounded-md bg-[rgba(232,184,109,0.15)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--color-star)]">
+              <span className="rounded-md border border-[#ccc] bg-[#f0f0f0] px-1.5 py-0.5 text-[11px] font-medium text-[#333]">
                 官方
               </span>
             )}
-            <span className="text-[12px] text-[var(--color-mist)]">
+            <span className="text-[12px] text-[var(--color-stage-muted)]">
               {formatRelativeTime(post.createdAt)}
             </span>
           </div>
           {showCommunity && community && (
             <Link
               to={`/community/${community.id}`}
-              className="mt-0.5 inline-block text-[12px] text-[var(--color-orbit)]"
+              className="mt-0.5 inline-block text-[12px] text-[#333] underline-offset-2 hover:underline"
             >
               {community.name}社区
             </Link>
@@ -45,19 +45,19 @@ export function PostCard({
 
           <Link to={`/post/${post.id}`} className="mt-2 block">
             {post.title && (
-              <h3 className="text-[15px] font-semibold leading-snug text-[var(--color-snow)]">
+              <h3 className="text-[15px] font-semibold leading-snug text-[var(--color-stage-text)]">
                 {post.title}
               </h3>
             )}
             <p
-              className={`text-[14px] leading-7 text-[#d5dceb] lg:text-[15px] ${
+              className={`text-[14px] leading-7 text-[#2a2a2a] lg:text-[15px] ${
                 post.title ? 'mt-1' : ''
               }`}
             >
               {post.body}
             </p>
             {post.imageUrl && (
-              <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-3)]">
+              <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--color-stage-line)] bg-[var(--color-stage-soft)]">
                 <img
                   src={post.imageUrl}
                   alt=""
@@ -74,8 +74,8 @@ export function PostCard({
               onClick={() => toggleLikePost(post.id)}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] transition active:scale-[0.97] ${
                 post.likedByMe
-                  ? 'text-[var(--color-rose)]'
-                  : 'text-[var(--color-mist)] hover:bg-[var(--color-ink-3)]'
+                  ? 'like-on bg-[#ececec] font-medium'
+                  : 'text-[var(--color-stage-muted)] hover:bg-[var(--color-stage-soft)]'
               }`}
               aria-pressed={post.likedByMe}
             >
@@ -84,7 +84,7 @@ export function PostCard({
             </button>
             <Link
               to={`/post/${post.id}`}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] text-[var(--color-mist)] transition hover:bg-[var(--color-ink-3)] active:scale-[0.97]"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] text-[var(--color-stage-muted)] transition hover:bg-[var(--color-stage-soft)] active:scale-[0.97]"
             >
               <ChatCircle size={18} />
               {formatCount(post.commentCount)}

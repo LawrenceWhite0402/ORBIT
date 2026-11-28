@@ -12,7 +12,7 @@ export function SortTabs({
     { id: 'hot', label: '热门' },
   ]
   return (
-    <div className="inline-flex rounded-xl bg-[var(--color-ink-3)] p-1">
+    <div className="inline-flex rounded-xl border border-[#d4d4d4] bg-[#ececec] p-1 shadow-[inset_0_1px_0_#fff]">
       {tabs.map((tab) => {
         const active = value === tab.id
         return (
@@ -22,8 +22,8 @@ export function SortTabs({
             onClick={() => onChange(tab.id)}
             className={`rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition active:scale-[0.98] ${
               active
-                ? 'bg-[var(--color-ink)] text-[var(--color-snow)] shadow-[0_1px_0_rgba(255,255,255,0.06)]'
-                : 'text-[var(--color-mist)] hover:text-[var(--color-snow)]'
+                ? 'bg-[linear-gradient(180deg,#fff,#e8e8e8)] text-[#111] shadow-[0_1px_0_rgba(0,0,0,0.08),inset_0_1px_0_#fff]'
+                : 'text-[#666] hover:text-[#111]'
             }`}
           >
             {tab.label}

@@ -10,15 +10,17 @@ export function ProfilePage() {
   const joined = communities.filter((c) => joinedIds.includes(c.id))
 
   return (
-    <div className="px-4 pb-8 pt-1">
-      <h1 className="text-[22px] font-semibold tracking-tight">我的</h1>
+    <div className="px-4 pb-8 pt-4 lg:px-6 lg:pt-6">
+      <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-stage-text)]">
+        我的
+      </h1>
 
-      <div className="mt-4 flex items-center gap-3 rounded-3xl border border-[var(--color-line)] bg-[var(--color-ink-2)] p-4">
+      <div className="mt-4 flex items-center gap-3 rounded-3xl border border-[var(--color-stage-line)] bg-white p-4 shadow-[inset_0_1px_0_#fff]">
         <Avatar name={me.name} hue={me.avatarHue} size={56} />
         <div>
-          <div className="text-[17px] font-semibold">{me.name}</div>
-          <div className="text-[12px] text-[var(--color-mist)]">@{me.handle}</div>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-[#c9d3e7]">{me.bio}</p>
+          <div className="text-[17px] font-semibold text-[#111]">{me.name}</div>
+          <div className="text-[12px] text-[var(--color-stage-muted)]">@{me.handle}</div>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-[#333]">{me.bio}</p>
         </div>
       </div>
 
@@ -30,20 +32,22 @@ export function ProfilePage() {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-2)] px-3 py-3 text-center"
+            className="rounded-2xl border border-[var(--color-stage-line)] bg-white px-3 py-3 text-center shadow-[inset_0_1px_0_#fff]"
           >
-            <div className="text-[16px] font-semibold">{stat.value}</div>
-            <div className="mt-0.5 text-[11px] text-[var(--color-mist)]">{stat.label}</div>
+            <div className="text-[16px] font-semibold text-[#111]">{stat.value}</div>
+            <div className="mt-0.5 text-[11px] text-[var(--color-stage-muted)]">
+              {stat.label}
+            </div>
           </div>
         ))}
       </div>
 
       <section className="mt-6">
-        <h2 className="text-[14px] font-semibold">已加入的社区</h2>
+        <h2 className="text-[14px] font-semibold text-[#111]">已加入的社区</h2>
         {joined.length === 0 ? (
-          <p className="mt-3 text-[13px] text-[var(--color-mist)]">
+          <p className="mt-3 text-[13px] text-[var(--color-stage-muted)]">
             还没有加入社区。
-            <Link to="/communities" className="ml-1 text-[var(--color-orbit)]">
+            <Link to="/communities" className="ml-1 text-[#111] underline">
               去搜索
             </Link>
           </p>
@@ -53,15 +57,15 @@ export function ProfilePage() {
               <li key={c.id}>
                 <Link
                   to={`/community/${c.id}`}
-                  className="flex items-center gap-3 rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-2)] p-3"
+                  className="flex items-center gap-3 rounded-2xl border border-[var(--color-stage-line)] bg-white p-3 shadow-[inset_0_1px_0_#fff]"
                 >
                   <div
-                    className="h-11 w-11 rounded-xl"
+                    className="h-11 w-11 rounded-xl border border-[#333]"
                     style={{ background: coverGradient(c.coverHue) }}
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="text-[14px] font-medium">{c.name}</div>
-                    <div className="text-[11px] text-[var(--color-mist)]">
+                    <div className="text-[14px] font-medium text-[#111]">{c.name}</div>
+                    <div className="text-[11px] text-[var(--color-stage-muted)]">
                       {formatCount(c.memberCount)} 成员
                     </div>
                   </div>
@@ -73,20 +77,20 @@ export function ProfilePage() {
       </section>
 
       <section className="mt-6">
-        <h2 className="text-[14px] font-semibold">设置</h2>
-        <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-2)]">
+        <h2 className="text-[14px] font-semibold text-[#111]">设置</h2>
+        <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--color-stage-line)] bg-white shadow-[inset_0_1px_0_#fff]">
           <button
             type="button"
-            className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[14px] text-[var(--color-mist)]"
+            className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[14px] text-[var(--color-stage-muted)]"
             disabled
           >
             <GearSix size={18} />
             通知偏好（占位）
           </button>
-          <div className="h-px bg-[var(--color-line)]" />
+          <div className="h-px bg-[var(--color-stage-line)]" />
           <button
             type="button"
-            className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[14px] text-[var(--color-mist)]"
+            className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-[14px] text-[var(--color-stage-muted)]"
             disabled
           >
             <SignOut size={18} />

@@ -11,11 +11,11 @@ export function HomePage() {
 
   return (
     <div>
-      <div className="px-4 pb-3 pt-1 lg:px-6 lg:pt-5">
-        <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-snow)] lg:text-[26px]">
+      <div className="border-b border-[var(--color-stage-line)] px-4 pb-3 pt-4 lg:px-6 lg:pt-6">
+        <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-stage-text)] lg:text-[26px]">
           首页
         </h1>
-        <p className="mt-1 text-[13px] leading-6 text-[var(--color-mist)] lg:text-[14px]">
+        <p className="mt-1 text-[13px] leading-6 text-[var(--color-stage-muted)] lg:text-[14px]">
           已加入社区的更新会汇聚在这里
         </p>
       </div>
@@ -28,7 +28,7 @@ export function HomePage() {
           action={
             <Link
               to="/communities"
-              className="mt-1 rounded-xl bg-[var(--color-orbit)] px-4 py-2.5 text-[13px] font-semibold text-[var(--color-ink)] transition active:scale-[0.98]"
+              className="btn-stage mt-1 rounded-xl px-4 py-2.5 text-[13px] font-semibold transition"
             >
               去搜索社区
             </Link>
@@ -42,7 +42,7 @@ export function HomePage() {
           action={
             <Link
               to="/compose"
-              className="mt-1 rounded-xl bg-[var(--color-orbit)] px-4 py-2.5 text-[13px] font-semibold text-[var(--color-ink)] transition active:scale-[0.98]"
+              className="btn-stage mt-1 rounded-xl px-4 py-2.5 text-[13px] font-semibold transition"
             >
               去发布
             </Link>
@@ -50,7 +50,7 @@ export function HomePage() {
         />
       ) : (
         <section>
-          <div className="px-4 pb-2 text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--color-mist)]">
+          <div className="px-4 pb-2 pt-3 text-[12px] font-medium tracking-[0.06em] text-[var(--color-stage-muted)] lg:px-6">
             已加入 · {joinedFeed.length}
           </div>
           {joinedFeed.map((post) => (
@@ -60,8 +60,8 @@ export function HomePage() {
       )}
 
       {recommend.length > 0 && (
-        <section className="mt-2 border-t border-[var(--color-line)] pt-4">
-          <div className="px-4 pb-2 text-[12px] font-medium uppercase tracking-[0.08em] text-[var(--color-mist)]">
+        <section className="mt-1 border-t border-[var(--color-stage-line)] pt-3">
+          <div className="px-4 pb-2 text-[12px] font-medium tracking-[0.06em] text-[var(--color-stage-muted)] lg:px-6">
             推荐看看
           </div>
           {recommend.slice(0, 3).map((post) => (
@@ -70,11 +70,12 @@ export function HomePage() {
         </section>
       )}
 
-      {joinedIds.length > 0 && posts.some((p) => joinedIds.includes(p.communityId)) && (
-        <p className="px-4 py-6 text-center text-[12px] text-[var(--color-mist)]">
-          已经到底了
-        </p>
-      )}
+      {joinedIds.length > 0 &&
+        posts.some((p) => joinedIds.includes(p.communityId)) && (
+          <p className="px-4 py-6 text-center text-[12px] text-[var(--color-stage-muted)]">
+            已经到底了
+          </p>
+        )}
     </div>
   )
 }

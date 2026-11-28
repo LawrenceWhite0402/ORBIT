@@ -7,15 +7,32 @@
 @theme {
   --font-sans: "DM Sans Variable", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", sans-serif;
-  --color-ink: #0b0f19;
-  --color-ink-2: #121826;
-  --color-ink-3: #1a2233;
-  --color-line: #2a3448;
-  --color-mist: #9aa6bd;
-  --color-snow: #eef2f8;
-  --color-orbit: #7eb8ff;
-  --color-star: #e8b86d;
-  --color-rose: #f0a8b8;
+
+  --color-shell: #000000;
+  --color-shell-2: #0a0a0a;
+  --color-shell-3: #141414;
+  --color-shell-line: #2c2c2c;
+  --color-chrome: #e6e6e8;
+  --color-chrome-dim: #9a9aa0;
+  --color-chrome-bright: #ffffff;
+
+  --color-stage: #f3f3f3;
+  --color-stage-raised: #ffffff;
+  --color-stage-text: #111111;
+  --color-stage-muted: #666666;
+  --color-stage-line: #dddddd;
+  --color-stage-soft: #ebebeb;
+
+  /* 旧名映射，避免残留彩色引用 */
+  --color-ink: #000000;
+  --color-ink-2: #0a0a0a;
+  --color-ink-3: #141414;
+  --color-line: #2c2c2c;
+  --color-mist: #9a9aa0;
+  --color-snow: #f3f3f3;
+  --color-orbit: #e6e6e8;
+  --color-star: #cfcfd4;
+  --color-rose: #111111;
 }
 
 * {
@@ -31,29 +48,183 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background:
-    radial-gradient(1200px 600px at 50% -10%, rgba(126, 184, 255, 0.16), transparent 55%),
-    radial-gradient(800px 500px at 85% 20%, rgba(232, 184, 109, 0.08), transparent 50%),
-    linear-gradient(180deg, #070a12 0%, #0b0f19 40%, #0a101c 100%);
-  color: var(--color-snow);
+  background: #000;
+  color: var(--color-chrome);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
 ::selection {
-  background: rgba(126, 184, 255, 0.35);
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+/* ——— 金属质感原语 ——— */
+
+.metal-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 40%),
+    linear-gradient(90deg, #0a0a0a, #121212 50%, #0a0a0a);
+  border: 1px solid transparent;
+  border-image: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.55),
+      rgba(120, 120, 125, 0.35) 40%,
+      rgba(40, 40, 42, 0.9) 70%,
+      rgba(220, 220, 225, 0.4)
+    )
+    1;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.metal-edge {
+  border: 1px solid rgba(210, 210, 215, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.metal-edge-strong {
+  border: 1px solid rgba(235, 235, 240, 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.btn-chrome {
+  background: linear-gradient(
+    185deg,
+    #ffffff 0%,
+    #ececef 18%,
+    #bdbdc4 46%,
+    #7d7d84 52%,
+    #cfcfd4 78%,
+    #f7f7f8 100%
+  );
+  color: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-chrome:hover {
+  filter: brightness(1.05);
+}
+
+.btn-chrome:active {
+  transform: scale(0.985);
+  filter: brightness(0.96);
+}
+
+.btn-chrome-ghost {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07),
+    rgba(255, 255, 255, 0.02)
+  );
+  color: var(--color-chrome);
+  border: 1px solid rgba(220, 220, 225, 0.38);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.btn-chrome-ghost:hover {
+  border-color: rgba(255, 255, 255, 0.62);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.03)
+  );
+}
+
+.btn-stage {
+  background: linear-gradient(180deg, #2a2a2a 0%, #0f0f0f 100%);
+  color: #f5f5f5;
+  border: 1px solid #3a3a3a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.btn-stage:hover {
+  filter: brightness(1.08);
+}
+
+.btn-stage-ghost {
+  background: linear-gradient(180deg, #ffffff, #f0f0f0);
+  color: #111;
+  border: 1px solid #c8c8c8;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.btn-stage-ghost:hover {
+  border-color: #888;
+}
+
+.nav-metal-active {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.03)
+  );
+  color: #fff;
+  border: 1px solid rgba(230, 230, 235, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+}
+
+.brand-wordmark {
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  color: #f5f5f5;
+}
+
+.brand-orbit {
+  letter-spacing: 0.16em;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: #a8a8ae;
+  background: linear-gradient(180deg, #f2f2f4, #8e8e96);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.stage-surface {
+  background: var(--color-stage);
+  color: var(--color-stage-text);
+  border: 1px solid #2a2a2a;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+.like-on {
+  color: #111 !important;
+}
+
+.like-on svg {
+  filter: drop-shadow(0 0 0.4px #fff);
 }
 
 @keyframes orbit-rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -64,7 +235,7 @@ textarea {
 @keyframes orbit-toast {
   0% {
     opacity: 0;
-    transform: translate(-50%, 12px);
+    transform: translate(-50%, 10px);
   }
   12% {
     opacity: 1;
@@ -76,38 +247,21 @@ textarea {
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -6px);
-  }
-}
-
-@keyframes orbit-pulse-ring {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.7;
-    transform: scale(1.04);
+    transform: translate(-50%, -4px);
   }
 }
 
 .animate-rise {
-  animation: orbit-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: orbit-rise 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-toast {
-  animation: orbit-toast 2.4s ease forwards;
-}
-
-.animate-ring {
-  animation: orbit-pulse-ring 4.5s ease-in-out infinite;
+  animation: orbit-toast 2.2s ease forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
-  .animate-toast,
-  .animate-ring {
+  .animate-toast {
     animation: none !important;
   }
 }

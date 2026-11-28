@@ -19,10 +19,15 @@ export function formatRelativeTime(iso: string): string {
   })
 }
 
+/** 黑白灰头像：按 hue 映射到灰度轴，避免彩色 */
 export function avatarGradient(hue: number): string {
-  return `linear-gradient(145deg, hsl(${hue} 62% 58%), hsl(${(hue + 40) % 360} 48% 36%))`
+  const a = 28 + (hue % 40)
+  const b = 52 + ((hue * 3) % 28)
+  return `linear-gradient(145deg, hsl(0 0% ${b}%), hsl(0 0% ${a}%))`
 }
 
+/** 社区封面：金属灰渐变，不染色照片区 */
 export function coverGradient(hue: number): string {
-  return `linear-gradient(135deg, hsl(${hue} 42% 28%) 0%, hsl(${(hue + 48) % 360} 55% 18%) 48%, hsl(${(hue + 120) % 360} 35% 12%) 100%)`
+  const shift = hue % 30
+  return `linear-gradient(135deg, #1a1a1a 0%, #2e2e2e ${30 + shift / 2}%, #0c0c0c 100%)`
 }

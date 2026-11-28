@@ -97,13 +97,15 @@ export function ComposePage() {
   }
 
   return (
-    <div className="px-4 pb-8 pt-1">
-      <h1 className="text-[22px] font-semibold tracking-tight">发布</h1>
-      <p className="mt-1 text-[13px] text-[var(--color-mist)]">
+    <div className="px-4 pb-8 pt-4 lg:px-6 lg:pt-6">
+      <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-stage-text)]">
+        发布
+      </h1>
+      <p className="mt-1 text-[13px] text-[var(--color-stage-muted)]">
         发图文讨论，或上传照片进入社区相册
       </p>
 
-      <div className="mt-4 inline-flex rounded-xl bg-[var(--color-ink-3)] p-1">
+      <div className="mt-4 inline-flex rounded-xl border border-[#d0d0d0] bg-[#ececec] p-1 shadow-[inset_0_1px_0_#fff]">
         {(
           [
             { id: 'text', label: '图文' },
@@ -116,8 +118,8 @@ export function ComposePage() {
             onClick={() => setKind(item.id)}
             className={`rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition ${
               kind === item.id
-                ? 'bg-[var(--color-ink)] text-[var(--color-snow)]'
-                : 'text-[var(--color-mist)]'
+                ? 'bg-[linear-gradient(180deg,#fff,#e8e8e8)] text-[#111] shadow-[0_1px_0_rgba(0,0,0,0.06)]'
+                : 'text-[#666]'
             }`}
           >
             {item.label}
@@ -125,15 +127,15 @@ export function ComposePage() {
         ))}
       </div>
 
-      <label className="mt-5 block text-[12px] font-medium text-[var(--color-mist)]">
+      <label className="mt-5 block text-[12px] font-medium text-[var(--color-stage-muted)]">
         发布到社区
       </label>
       {selectable.length === 0 ? (
-        <div className="mt-2 rounded-2xl border border-dashed border-[var(--color-line)] bg-[var(--color-ink-2)] px-4 py-4 text-[13px] text-[var(--color-mist)]">
+        <div className="mt-2 rounded-2xl border border-dashed border-[#ccc] bg-white px-4 py-4 text-[13px] text-[var(--color-stage-muted)]">
           你还没有加入社区。
           <button
             type="button"
-            className="ml-1 text-[var(--color-orbit)]"
+            className="ml-1 text-[#111] underline"
             onClick={() => navigate('/communities')}
           >
             去搜索加入
@@ -143,7 +145,7 @@ export function ComposePage() {
         <select
           value={communityId}
           onChange={(e) => setCommunityId(e.target.value)}
-          className="mt-2 w-full rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-2)] px-3 py-3 text-[14px] outline-none focus:border-[var(--color-orbit)]"
+          className="mt-2 w-full rounded-2xl border border-[#ccc] bg-white px-3 py-3 text-[14px] outline-none focus:border-[#888]"
         >
           {selectable.map((c) => (
             <option key={c.id} value={c.id}>
@@ -159,7 +161,7 @@ export function ComposePage() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="标题（可选）"
-          className="mt-4 w-full rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-2)] px-3 py-3 text-[14px] outline-none placeholder:text-[var(--color-mist)] focus:border-[var(--color-orbit)]"
+          className="mt-4 w-full rounded-2xl border border-[#ccc] bg-white px-3 py-3 text-[14px] outline-none placeholder:text-[#888] focus:border-[#888]"
         />
       )}
 
@@ -168,17 +170,17 @@ export function ComposePage() {
         onChange={(e) => setBody(e.target.value)}
         placeholder={kind === 'photo' ? '照片说明…' : '分享你的看法、现场或应援想法…'}
         rows={6}
-        className="mt-3 w-full resize-none rounded-2xl border border-[var(--color-line)] bg-[var(--color-ink-2)] px-3 py-3 text-[14px] leading-relaxed outline-none placeholder:text-[var(--color-mist)] focus:border-[var(--color-orbit)]"
+        className="mt-3 w-full resize-none rounded-2xl border border-[#ccc] bg-white px-3 py-3 text-[14px] leading-relaxed outline-none placeholder:text-[#888] focus:border-[#888]"
       />
 
       {kind === 'photo' && (
         <div className="mt-3">
-          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--color-line)] bg-[var(--color-ink-2)] px-4 py-8 text-center transition hover:border-[rgba(126,184,255,0.45)]">
-            <ImageIcon size={28} className="text-[var(--color-orbit)]" />
-            <span className="text-[13px] text-[var(--color-snow)]">
+          <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-[#bbb] bg-white px-4 py-8 text-center transition hover:border-[#888]">
+            <ImageIcon size={28} className="text-[#333]" />
+            <span className="text-[13px] text-[#111]">
               {imageUrl ? '重新选择图片' : '选择本地图片'}
             </span>
-            <span className="text-[11px] text-[var(--color-mist)]">
+            <span className="text-[11px] text-[var(--color-stage-muted)]">
               也支持不选图时使用占位图演示
             </span>
             <input
@@ -203,7 +205,7 @@ export function ComposePage() {
                   `https://picsum.photos/seed/orbit-demo-${Date.now()}/900/1100`,
                 )
               }
-              className="mt-3 text-[13px] text-[var(--color-orbit)]"
+              className="mt-3 text-[13px] text-[#222] underline"
             >
               使用演示占位图
             </button>
@@ -212,7 +214,7 @@ export function ComposePage() {
       )}
 
       {error && (
-        <div className="mt-4 flex items-start gap-2 rounded-2xl border border-[rgba(240,168,184,0.35)] bg-[rgba(240,168,184,0.08)] px-3 py-2.5 text-[13px] text-[var(--color-rose)]">
+        <div className="mt-4 flex items-start gap-2 rounded-2xl border border-[#bbb] bg-[#f0f0f0] px-3 py-2.5 text-[13px] text-[#222]">
           <WarningCircle size={18} className="mt-0.5 shrink-0" />
           {error}
         </div>
@@ -222,7 +224,7 @@ export function ComposePage() {
         type="button"
         disabled={submitting}
         onClick={submit}
-        className="mt-5 w-full rounded-2xl bg-[var(--color-orbit)] py-3.5 text-[15px] font-semibold text-[var(--color-ink)] transition active:scale-[0.99] disabled:opacity-60"
+        className="btn-stage mt-5 w-full rounded-2xl py-3.5 text-[15px] font-semibold transition disabled:opacity-60"
       >
         {submitting ? '发布中…' : kind === 'photo' ? '发布照片' : '发布图文'}
       </button>
