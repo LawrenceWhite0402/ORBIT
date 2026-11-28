@@ -51,7 +51,7 @@ export function HomePage() {
       ) : (
         <section>
           <div className="px-4 pb-2 pt-3 text-[12px] font-medium tracking-[0.06em] text-[var(--color-stage-muted)] lg:px-6">
-            已加入 · {joinedFeed.length}
+            来自已加入 · {joinedFeed.length} 条
           </div>
           {joinedFeed.map((post) => (
             <PostCard key={post.id} post={post} showCommunity />
