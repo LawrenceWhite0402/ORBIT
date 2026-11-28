@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # 将本仓库 main 推送到 Origin 正式仓库 carlos04020030/<slug>。
 # 用法：./scripts/link-orbit-origin-repo.sh [slug]
-# 默认 slug：orbit-xinghuan（与 package.json 一致，显示名可为 ORBIT / 星环）
+# 默认 slug：ORBIT（Origin 正式仓库 carlos04020030/ORBIT）
 
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-SLUG="${1:-orbit-xinghuan}"
+SLUG="${1:-ORBIT}"
 REMOTE_NAME="${ORBIT_REMOTE_NAME:-orbit}"
 REMOTE_URL="https://origin.cursor.com/git/carlos04020030/${SLUG}.git"
 

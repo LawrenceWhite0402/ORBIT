@@ -6,14 +6,11 @@
 
 ### 关联 Origin 正式仓库「ORBIT / 星环」
 
-若当前仍是 **New Project 草稿**（远程形如 `tmp-********`），在 Cursor 为本 Agent **Create repo** 后，建议使用 slug **`orbit-xinghuan`**（显示名 ORBIT / 星环）。仓库创建好后在本机执行：
+正式 Origin 仓库：**`carlos04020030/ORBIT`**（私有）。本机克隆见下方 Origin CLI 说明，或：
 
 ```bash
-chmod +x scripts/link-orbit-origin-repo.sh
-./scripts/link-orbit-origin-repo.sh orbit-xinghuan
+./scripts/link-orbit-origin-repo.sh ORBIT
 ```
-
-将把 `main` 推送到 `carlos04020030/orbit-xinghuan`。也可传入其他 slug：`./scripts/link-orbit-origin-repo.sh <你的-slug>`。
 
 ## 本地运行
 
