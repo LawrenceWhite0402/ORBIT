@@ -23,7 +23,7 @@ export function AppShell() {
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-black">
         <header className="metal-edge flex shrink-0 items-center justify-between border-b border-[var(--color-shell-line)] bg-[linear-gradient(180deg,#111,#000)] px-4 py-3 lg:hidden">
           <BrandMark size={36} withWordmark />
-          <div className="btn-chrome-ghost px-3 py-1 text-[11px]">
+          <div className="metal-edge rounded-full px-2.5 py-1 text-[11px] text-[var(--color-chrome-dim)]">
             草稿 · 第一刀
           </div>
         </header>

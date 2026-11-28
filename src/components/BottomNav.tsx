@@ -47,7 +47,7 @@ export function BottomNav() {
                       className={`relative flex items-center justify-center ${
                         emphasize
                           ? 'btn-circle h-11 w-11 -mt-1'
-                          : `h-7 w-7 ${isActive ? 'nav-metal-active' : ''}`
+                          : `h-7 w-7 rounded-full ${isActive ? 'nav-active' : ''}`
                       }`}
                     >
                       <Icon
