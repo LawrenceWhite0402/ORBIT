@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "@fontsource-variable/dm-sans/wght.css";
+@import "@fontsource/noto-sans-sc/chinese-simplified-400.css";
+@import "@fontsource/noto-sans-sc/chinese-simplified-500.css";
+@import "@fontsource/noto-sans-sc/chinese-simplified-700.css";
+
+@theme {
+  --font-sans: "DM Sans Variable", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  --color-ink: #0b0f19;
+  --color-ink-2: #121826;
+  --color-ink-3: #1a2233;
+  --color-line: #2a3448;
+  --color-mist: #9aa6bd;
+  --color-snow: #eef2f8;
+  --color-orbit: #7eb8ff;
+  --color-star: #e8b86d;
+  --color-rose: #f0a8b8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(126, 184, 255, 0.16), transparent 55%),
+    radial-gradient(800px 500px at 85% 20%, rgba(232, 184, 109, 0.08), transparent 50%),
+    linear-gradient(180deg, #070a12 0%, #0b0f19 40%, #0a101c 100%);
+  color: var(--color-snow);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: rgba(126, 184, 255, 0.35);
+}
+
+@keyframes orbit-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes orbit-toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+}
+
+@keyframes orbit-pulse-ring {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.04);
+  }
+}
+
+.animate-rise {
+  animation: orbit-rise 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-toast {
+  animation: orbit-toast 2.4s ease forwards;
+}
+
+.animate-ring {
+  animation: orbit-pulse-ring 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-toast,
+  .animate-ring {
+    animation: none !important;
+  }
+}
+
+.scroll-y {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.scroll-y::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}

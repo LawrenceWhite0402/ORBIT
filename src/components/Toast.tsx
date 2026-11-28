@@ -1,0 +1,23 @@
+import { useEffect } from 'react'
+import { useOrbit } from '../store/OrbitContext'
+
+export function Toast() {
+  const { toast, clearToast } = useOrbit()
+
+  useEffect(() => {
+    if (!toast) return
+    const t = window.setTimeout(() => clearToast(), 2400)
+    return () => window.clearTimeout(t)
+  }, [toast, clearToast])
+
+  if (!toast) return null
+
+  return (
+    <div
+      role="status"
+      className="animate-toast pointer-events-none absolute bottom-24 left-1/2 z-50 max-w-[85%] rounded-full border border-[var(--color-line)] bg-[rgba(18,24,38,0.96)] px-4 py-2.5 text-center text-[13px] text-[var(--color-snow)] shadow-[0_12px_40px_rgba(0,0,0,0.35)]"
+    >
+      {toast}
+    </div>
+  )
+}
