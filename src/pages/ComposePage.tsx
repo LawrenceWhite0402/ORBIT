@@ -98,10 +98,10 @@ export function ComposePage() {
 
   return (
     <div className="px-4 pb-8 pt-4 lg:px-6 lg:pt-6">
-      <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-stage-text)]">
+      <h1 className="text-[28px] font-bold tracking-tight text-[var(--color-stage-text)]">
         发布
       </h1>
-      <p className="mt-1 text-[13px] text-[var(--color-stage-muted)]">
+      <p className="mt-1 text-[15px] text-[var(--color-stage-muted)]">
         发图文讨论，或上传照片进入社区相册
       </p>
 

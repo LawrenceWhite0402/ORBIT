@@ -102,7 +102,7 @@ export function CommunityPage() {
             <button
               type="button"
               onClick={() => (joined ? leave(community.id) : join(community.id))}
-              className={`shrink-0 px-5 py-2 text-[13px] font-semibold transition ${
+              className={`shrink-0 px-5 text-[15px] font-semibold transition ${
                 joined ? 'btn-chrome-ghost' : 'btn-chrome'
               }`}
             >

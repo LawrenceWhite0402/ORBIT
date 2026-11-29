@@ -12,10 +12,10 @@ export function HomePage() {
   return (
     <div>
       <div className="border-b border-[var(--color-stage-line)] px-4 pb-3 pt-4 lg:px-6 lg:pt-6">
-        <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-stage-text)] lg:text-[26px]">
+        <h1 className="text-[28px] font-bold tracking-tight text-[var(--color-stage-text)] lg:text-[34px]">
           首页
         </h1>
-        <p className="mt-1 text-[13px] leading-6 text-[var(--color-stage-muted)] lg:text-[14px]">
+        <p className="mt-1 text-[15px] leading-6 text-[var(--color-stage-muted)]">
           已加入社区的更新会汇聚在这里
         </p>
       </div>

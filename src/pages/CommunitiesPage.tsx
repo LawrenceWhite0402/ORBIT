@@ -1,4 +1,4 @@
-import { MagnifyingGlass, UsersThree } from '@phosphor-icons/react'
+import { MagnifyingGlass, UsersThree, XCircle } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
@@ -26,21 +26,32 @@ export function CommunitiesPage() {
   return (
     <div>
       <div className="border-b border-[var(--color-stage-line)] px-4 pb-3 pt-4 lg:px-6 lg:pt-6">
-        <h1 className="text-[22px] font-semibold tracking-tight text-[var(--color-stage-text)] lg:text-[26px]">
+        <h1 className="text-[28px] font-bold tracking-tight text-[var(--color-stage-text)] lg:text-[34px]">
           社区
         </h1>
-        <p className="mt-1 text-[13px] leading-6 text-[var(--color-stage-muted)] lg:text-[14px]">
+        <p className="mt-1 text-[15px] leading-6 text-[var(--color-stage-muted)]">
           按明星或组合名称搜索并进入
         </p>
-        <label className="search-stage mt-4 flex items-center gap-2 px-3.5 py-2.5 lg:hidden">
-          <MagnifyingGlass size={18} className="text-[#666]" />
+        <label className="search-stage mt-4 flex items-center gap-2 px-3.5 lg:hidden">
+          <MagnifyingGlass size={18} className="shrink-0 text-[#636366]" aria-hidden />
           <input
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="搜索林澈、北辰七号…"
-            className="w-full bg-transparent text-[14px] outline-none"
+            className="min-w-0 flex-1 bg-transparent py-2.5 text-[17px] outline-none"
             autoComplete="off"
+            aria-label="搜索社区"
           />
+          {query ? (
+            <button
+              type="button"
+              className="search-clear"
+              aria-label="清除搜索"
+              onClick={() => onQueryChange('')}
+            >
+              <XCircle size={18} weight="fill" />
+            </button>
+          ) : null}
         </label>
         {query.trim() && (
           <p className="mt-3 hidden text-[13px] text-[var(--color-stage-muted)] lg:block">

@@ -1,38 +1,40 @@
-@import "tailwindcss";
-@import "@fontsource-variable/dm-sans/wght.css";
+/* Noto 仅作 Linux/无苹方环境回退；优先系统栈 SF / PingFang */
 @import "@fontsource/noto-sans-sc/chinese-simplified-400.css";
 @import "@fontsource/noto-sans-sc/chinese-simplified-500.css";
 @import "@fontsource/noto-sans-sc/chinese-simplified-700.css";
+@import "tailwindcss";
 
 @theme {
-  --font-sans: "DM Sans Variable", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei",
+    "Helvetica Neue", Helvetica, Arial, sans-serif;
 
-  --color-shell: #000000;
-  --color-shell-2: #0a0a0a;
-  --color-shell-3: #141414;
-  --color-shell-line: #2c2c2c;
-  --color-chrome: #e6e6e8;
-  --color-chrome-dim: #9a9aa0;
+  --color-shell: #0a0a0a;
+  --color-shell-2: #121212;
+  --color-shell-3: #1c1c1e;
+  --color-shell-line: rgba(255, 255, 255, 0.12);
+  --color-chrome: #f2f2f7;
+  --color-chrome-dim: #aeaeb2;
   --color-chrome-bright: #ffffff;
+  --color-chrome-placeholder: #8e8e93;
 
-  --color-stage: #f3f3f3;
-  --color-stage-raised: #ffffff;
-  --color-stage-text: #111111;
-  --color-stage-muted: #666666;
-  --color-stage-line: #dddddd;
-  --color-stage-soft: #ebebeb;
+  /* 软化阅读台，避免大块纯白贴黑底发尖 */
+  --color-stage: #ececef;
+  --color-stage-raised: #f5f5f7;
+  --color-stage-text: #1c1c1e;
+  --color-stage-muted: #636366;
+  --color-stage-line: #d1d1d6;
+  --color-stage-soft: #e5e5ea;
 
-  /* 旧名映射，避免残留彩色引用 */
-  --color-ink: #000000;
-  --color-ink-2: #0a0a0a;
-  --color-ink-3: #141414;
-  --color-line: #2c2c2c;
-  --color-mist: #9a9aa0;
-  --color-snow: #f3f3f3;
-  --color-orbit: #e6e6e8;
-  --color-star: #cfcfd4;
-  --color-rose: #111111;
+  --color-ink: #0a0a0a;
+  --color-ink-2: #121212;
+  --color-ink-3: #1c1c1e;
+  --color-line: rgba(255, 255, 255, 0.12);
+  --color-mist: #aeaeb2;
+  --color-snow: #ececef;
+  --color-orbit: #f2f2f7;
+  --color-star: #c7c7cc;
+  --color-rose: #1c1c1e;
 }
 
 * {
@@ -48,7 +50,10 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: #000;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.35;
+  background: #0a0a0a;
   color: var(--color-chrome);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -62,12 +67,41 @@ select {
 }
 
 ::selection {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.22);
   color: #fff;
 }
 
-/* ——— 金属质感原语（对齐 orbit-button-pill / circle 视觉规范） ——— */
+/* ——— 触控目标（HIG Buttons：≥ 44×44） ——— */
+.hit-44 {
+  min-width: 44px;
+  min-height: 44px;
+}
 
+/* ——— 控件层毛玻璃（Materials / Liquid Glass 精神：仅导航层） ——— */
+.glass-nav {
+  background: rgba(18, 18, 18, 0.72);
+  -webkit-backdrop-filter: saturate(160%) blur(28px);
+  backdrop-filter: saturate(160%) blur(28px);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.glass-nav-strong {
+  background: rgba(12, 12, 12, 0.78);
+  -webkit-backdrop-filter: saturate(180%) blur(36px);
+  backdrop-filter: saturate(180%) blur(36px);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-nav,
+  .glass-nav-strong {
+    background: #121212;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ——— 细边金属感（非铬银厚环） ——— */
 .metal-panel {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 40%),
@@ -75,39 +109,39 @@ select {
   border: 1px solid transparent;
   border-image: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.55),
-      rgba(120, 120, 125, 0.35) 40%,
-      rgba(40, 40, 42, 0.9) 70%,
-      rgba(220, 220, 225, 0.4)
+      rgba(255, 255, 255, 0.45),
+      rgba(120, 120, 125, 0.3) 40%,
+      rgba(40, 40, 42, 0.85) 70%,
+      rgba(220, 220, 225, 0.35)
     )
     1;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
 }
 
 .metal-edge {
-  border: 1px solid rgba(210, 210, 215, 0.28);
+  border: 1px solid rgba(210, 210, 215, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(0, 0, 0, 0.4);
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
 }
 
 .metal-edge-strong {
-  border: 1px solid rgba(235, 235, 240, 0.42);
+  border: 1px solid rgba(235, 235, 240, 0.32);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5);
 }
 
 /*
- * 铬银胶囊：仅用于「加入 / 已加入」等小号关键 CTA
+ * 铬银胶囊：仅「加入 / 已加入」
  * 参考 public/brand/orbit-button-pill.png
  */
 .btn-chrome {
   position: relative;
   isolation: isolate;
+  min-height: 44px;
   border-radius: 9999px;
   color: #a8a8ae;
   border: 5px solid transparent;
@@ -162,6 +196,7 @@ select {
 .btn-chrome-ghost {
   position: relative;
   isolation: isolate;
+  min-height: 44px;
   border-radius: 9999px;
   color: #8e8e94;
   border: 4px solid transparent;
@@ -204,15 +239,14 @@ select {
   transform: scale(0.985);
 }
 
-/* 内容台上的普通主按钮：干净黑白，无铬银厚环 */
+/* 内容层普通按键：干净黑白 */
 .btn-stage {
+  min-height: 44px;
   border-radius: 9999px;
-  color: #f5f5f5;
-  border: 1px solid #3a3a3a;
-  background: linear-gradient(180deg, #2a2a2a 0%, #0f0f0f 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 1px 2px rgba(0, 0, 0, 0.2);
+  color: #f2f2f7;
+  border: 1px solid #3a3a3c;
+  background: linear-gradient(180deg, #2c2c2e 0%, #1c1c1e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition:
     filter 0.15s ease,
     transform 0.12s ease;
@@ -227,28 +261,31 @@ select {
 }
 
 .btn-stage-ghost {
+  min-height: 44px;
   border-radius: 9999px;
-  color: #111;
-  border: 1px solid #c8c8c8;
-  background: linear-gradient(180deg, #ffffff, #f0f0f0);
+  color: #1c1c1e;
+  border: 1px solid #c7c7cc;
+  background: linear-gradient(180deg, #ffffff, #f2f2f7);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transition: border-color 0.15s ease, transform 0.12s ease;
 }
 
 .btn-stage-ghost:hover {
-  border-color: #888;
+  border-color: #8e8e93;
 }
 
 .btn-stage-ghost:active {
   transform: scale(0.985);
 }
 
-/* 圆形铬银键：仅窄屏底栏「发布」 */
+/* 圆形铬银：仅窄屏底栏「发布」 */
 .btn-circle {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 48px;
+  height: 48px;
   border-radius: 9999px;
   border: 0;
   overflow: hidden;
@@ -256,7 +293,7 @@ select {
   background:
     url("/orbit-button-circle-ui.png") center / cover no-repeat,
     #050505;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
   transition:
     filter 0.15s ease,
     transform 0.12s ease;
@@ -271,80 +308,91 @@ select {
   filter: brightness(0.94);
 }
 
-/* 搜索栏：干净黑白细边，无铬银厚环 */
+/* 搜索：干净黑白胶囊（Search fields：图标 + 占位 + 清除） */
 .search-shell {
+  min-height: 44px;
   border-radius: 9999px;
-  border: 1px solid rgba(210, 210, 215, 0.28);
-  background: linear-gradient(180deg, #151515, #0a0a0a);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .search-shell:focus-within {
-  border-color: rgba(235, 235, 240, 0.55);
+  border-color: rgba(255, 255, 255, 0.36);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .search-stage {
+  min-height: 44px;
   border-radius: 9999px;
-  border: 1px solid #ccc;
-  background: #fff;
-  box-shadow: inset 0 1px 0 #fff;
-  color: #111;
+  border: 1px solid #c7c7cc;
+  background: #f5f5f7;
+  color: #1c1c1e;
 }
 
 .search-stage:focus-within {
-  border-color: #888;
+  border-color: #8e8e93;
+  background: #fff;
 }
 
 .search-stage input {
-  color: #111;
+  color: #1c1c1e;
 }
 
 .search-stage input::placeholder {
-  color: #888;
+  color: #8e8e93;
 }
 
-/* 导航选中态：干净黑白，无铬银厚环 */
-.nav-active {
+.search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   border-radius: 9999px;
+  color: #aeaeb2;
+  background: rgba(255, 255, 255, 0.14);
+  border: 0;
+  flex-shrink: 0;
+}
+
+.search-stage .search-clear {
+  color: #636366;
+  background: rgba(60, 60, 67, 0.12);
+}
+
+/* 导航选中：干净黑白，无铬银厚环 */
+.nav-active {
+  border-radius: 12px;
   color: #fff;
-  border: 1px solid rgba(230, 230, 235, 0.28);
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.1),
-    rgba(255, 255, 255, 0.03)
-  );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .brand-wordmark {
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   font-weight: 600;
-  color: #f5f5f5;
+  color: #f2f2f7;
 }
 
 .brand-orbit {
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   font-weight: 500;
   text-transform: uppercase;
-  color: #a8a8ae;
-  background: linear-gradient(180deg, #f2f2f4, #8e8e96);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #aeaeb2;
 }
 
 .stage-surface {
   background: var(--color-stage);
   color: var(--color-stage-text);
-  border: 1px solid #2a2a2a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65),
-    0 18px 50px rgba(0, 0, 0, 0.45);
+    0 0 0 1px rgba(0, 0, 0, 0.35),
+    0 12px 40px rgba(0, 0, 0, 0.35);
 }
 
 .like-on {
-  color: #111 !important;
+  color: #1c1c1e !important;
 }
 
 .like-on svg {
