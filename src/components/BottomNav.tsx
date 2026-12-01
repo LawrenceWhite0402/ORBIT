@@ -6,6 +6,7 @@ import {
   User,
 } from '@phosphor-icons/react'
 import { NavLink } from 'react-router-dom'
+import { conversationUnread } from '../lib/inbox'
 import { useOrbit } from '../store/OrbitContext'
 
 const items = [
@@ -17,8 +18,14 @@ const items = [
 ] as const
 
 export function BottomNav() {
-  const { notices } = useOrbit()
-  const unread = notices.filter((n) => !n.read).length
+  const { notices, myConversations, messages, me } = useOrbit()
+  const unread =
+    notices.filter((notice) => !notice.read).length +
+    (me
+      ? myConversations.filter((conversation) =>
+          conversationUnread(conversation, messages, me.id),
+        ).length
+      : 0)
 
   return (
     <nav

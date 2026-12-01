@@ -1,3 +1,5 @@
+import { publicUrl } from '../lib/publicUrl'
+
 /**
  * 品牌标志：使用用户提供的 orbit-logo.png。
  * public/brand/orbit-logo.png 为字节级原图；
@@ -13,7 +15,7 @@ export function BrandMark({
   return (
     <div className="flex items-center gap-2.5">
       <img
-        src="/orbit-logo.png"
+        src={publicUrl('orbit-logo.png')}
         alt="星环 ORBIT"
         width={size}
         height={size}

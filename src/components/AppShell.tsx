@@ -9,8 +9,11 @@ function useMainColumnClass() {
   const location = useLocation()
   const [params] = useSearchParams()
   const onCommunity = location.pathname.startsWith('/community/')
-  const album = onCommunity && params.get('tab') === 'album'
-  return album ? 'w-full max-w-[56rem]' : 'w-full max-w-[42rem]'
+  const tab = params.get('tab')
+  const wide =
+    (onCommunity && (tab === 'album' || tab === 'calendar')) ||
+    location.pathname === '/calendar'
+  return wide ? 'w-full max-w-[56rem]' : 'w-full max-w-[42rem]'
 }
 
 export function AppShell() {

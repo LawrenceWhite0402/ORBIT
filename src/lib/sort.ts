@@ -1,24 +1,23 @@
 import type { Post, SortMode } from '../types'
 
-export function sortPosts(posts: Post[], mode: SortMode): Post[] {
-  const list = [...posts]
-  if (mode === 'latest') {
-    return list.sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    )
-  }
-  return list.sort((a, b) => {
-    if (b.heat !== a.heat) return b.heat - a.heat
-    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  })
+export function hotScore(post: Pick<Post, 'likeCount' | 'commentCount'>): number {
+  return post.likeCount + post.commentCount * 2
 }
 
-export function computeHeat(post: Pick<Post, 'likeCount' | 'commentCount' | 'createdAt'>): number {
-  const ageHours = Math.max(
-    1,
-    (Date.now() - new Date(post.createdAt).getTime()) / 3600000,
-  )
-  return Math.round(
-    (post.likeCount * 3 + post.commentCount * 5 + 20) / Math.pow(ageHours + 2, 0.55),
-  )
+export function withHeat<T extends Pick<Post, 'likeCount' | 'commentCount'>>(post: T): T & { heat: number } {
+  return { ...post, heat: hotScore(post) }
+}
+
+export function sortPosts(posts: Post[], mode: SortMode): Post[] {
+  const list = [...posts]
+  list.sort((a, b) => {
+    const pin = Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))
+    if (pin !== 0) return pin
+    if (mode === 'hot') {
+      const heat = hotScore(b) - hotScore(a)
+      if (heat !== 0) return heat
+    }
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  })
+  return list
 }

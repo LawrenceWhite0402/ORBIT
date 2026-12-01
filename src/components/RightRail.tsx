@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { coverGradient, formatCount } from '../lib/format'
 import { useOrbit } from '../store/OrbitContext'
+import { JoinButton } from './JoinButton'
 
 export function RightRail() {
   const location = useLocation()
@@ -9,9 +10,6 @@ export function RightRail() {
     getPost,
     communities,
     joinedIds,
-    isJoined,
-    join,
-    leave,
   } = useOrbit()
 
   const communityMatch = location.pathname.match(/^\/community\/([^/]+)/)
@@ -45,24 +43,18 @@ export function RightRail() {
               {community.tagline}
             </p>
             <div className="mt-4 flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() =>
-                  isJoined(community.id)
-                    ? leave(community.id)
-                    : join(community.id)
-                }
-                className={`px-4 text-[15px] font-medium transition ${
-                  isJoined(community.id) ? 'btn-chrome-ghost' : 'btn-chrome'
-                }`}
-              >
-                {isJoined(community.id) ? '已加入' : '加入'}
-              </button>
+              <JoinButton communityId={community.id} />
               <Link
                 to={`/community/${community.id}`}
                 className="hit-44 inline-flex items-center justify-center text-center text-[13px] text-[var(--color-chrome)] underline-offset-2 hover:underline"
               >
                 打开社区主页
+              </Link>
+              <Link
+                to={`/community/${community.id}?tab=calendar`}
+                className="hit-44 inline-flex items-center justify-center text-center text-[13px] text-[var(--color-chrome)] underline-offset-2 hover:underline"
+              >
+                本社区活动日历
               </Link>
             </div>
           </section>
@@ -80,6 +72,12 @@ export function RightRail() {
               className="hit-44 mt-4 inline-flex items-center text-[15px] text-[var(--color-chrome)] underline-offset-2 hover:underline"
             >
               打开社区
+            </Link>
+            <Link
+              to="/calendar"
+              className="hit-44 inline-flex items-center text-[15px] text-[var(--color-chrome)] underline-offset-2 hover:underline"
+            >
+              汇总日历
             </Link>
           </section>
         )}

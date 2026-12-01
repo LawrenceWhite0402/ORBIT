@@ -8,6 +8,9 @@ import {
 } from '@phosphor-icons/react'
 import { useMemo, useState, type FormEvent } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { conversationUnread } from '../lib/inbox'
+import { matchCommunities, matchPosts } from '../lib/search'
+import { postVisible } from '../lib/visibility'
 import { useOrbit } from '../store/OrbitContext'
 import { BrandMark } from './BrandMark'
 
@@ -22,19 +25,32 @@ const items = [
 export function SideNav() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { searchCommunities, notices } = useOrbit()
+  const orbit = useOrbit()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
-  const unread = notices.filter((n) => !n.read).length
+  const meId = orbit.me?.id
+  const unread =
+    orbit.notices.filter((notice) => !notice.read).length +
+    (meId
+      ? orbit.myConversations.filter((conversation) =>
+          conversationUnread(conversation, orbit.messages, meId),
+        ).length
+      : 0)
   const onCommunitySurface =
     location.pathname.startsWith('/community/') ||
     location.pathname.startsWith('/communities')
 
   const results = useMemo(() => {
     const q = query.trim()
-    if (!q) return []
-    return searchCommunities(q).slice(0, 6)
-  }, [query, searchCommunities])
+    if (!q) return { communities: [], posts: [] }
+    const visible = orbit.posts.filter((post) =>
+      postVisible(post, orbit.users, orbit.blockedByUser, orbit.sessionUserId),
+    )
+    return {
+      communities: matchCommunities(orbit.communities, q).slice(0, 4),
+      posts: matchPosts(visible, q).slice(0, 3),
+    }
+  }, [query, orbit.posts, orbit.users, orbit.blockedByUser, orbit.sessionUserId, orbit.communities])
 
   const submitSearch = (e: FormEvent) => {
     e.preventDefault()
@@ -69,7 +85,8 @@ export function SideNav() {
             }}
             onFocus={() => setOpen(true)}
             onBlur={() => window.setTimeout(() => setOpen(false), 160)}
-            placeholder="搜索明星或组合"
+            data-testid="side-search"
+            placeholder="搜索明星或帖子"
             className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] text-[var(--color-chrome)] outline-none placeholder:text-[var(--color-chrome-placeholder)]"
             autoComplete="off"
             aria-label="搜索社区"
@@ -86,9 +103,14 @@ export function SideNav() {
             </button>
           ) : null}
         </label>
-        {open && results.length > 0 && (
-          <ul className="glass-nav-strong absolute left-0 right-0 top-[calc(100%+6px)] z-30 overflow-hidden rounded-2xl border shadow-[0_18px_40px_rgba(0,0,0,0.55)]">
-            {results.map((c) => (
+        {open && query.trim() && (
+          <ul className="glass-nav-strong absolute left-0 right-0 top-[calc(100%+6px)] z-30 max-h-80 overflow-auto rounded-2xl border shadow-[0_18px_40px_rgba(0,0,0,0.55)]">
+            {results.communities.length === 0 && results.posts.length === 0 && (
+              <li className="px-3 py-3 text-[13px] leading-5 text-[var(--color-chrome-dim)]">
+                没有找到与「{query.trim()}」相关的社区或帖子。结果只来自示例数据和你自己发布的内容。
+              </li>
+            )}
+            {results.communities.map((c) => (
               <li key={c.id}>
                 <button
                   type="button"
@@ -109,12 +131,30 @@ export function SideNav() {
                 </button>
               </li>
             ))}
+            {results.posts.map((post) => (
+              <li key={post.id}>
+                <button
+                  type="button"
+                  className="hit-44 flex w-full flex-col justify-center px-3 text-left hover:bg-white/5"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    setOpen(false)
+                    navigate(`/post/${post.id}`)
+                  }}
+                >
+                  <span className="truncate text-[15px] text-[var(--color-chrome)]">
+                    {post.title || post.body.slice(0, 28)}
+                  </span>
+                  <span className="text-[11px] text-[var(--color-chrome-dim)]">帖子</span>
+                </button>
+              </li>
+            ))}
             <li>
               <button
                 type="submit"
                 className="hit-44 w-full border-t border-[var(--color-shell-line)] px-3 text-left text-[13px] text-[var(--color-chrome)] hover:bg-white/5"
               >
-                在社区页查看全部结果
+                查看全部结果
               </button>
             </li>
           </ul>

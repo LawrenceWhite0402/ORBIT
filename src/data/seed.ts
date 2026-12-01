@@ -1,49 +1,79 @@
-import type { Comment, Community, Notice, Post, User } from '../types'
-
-export const currentUser: User = {
-  id: 'u-me',
-  name: '环里的小舟',
-  handle: 'zhou_orbit',
-  avatarHue: 208,
-  bio: '跟着星环找同好，慢慢把相册填满。',
-}
+import type {
+  CalendarEvent,
+  Comment,
+  Community,
+  Conversation,
+  DirectMessage,
+  Notice,
+  Post,
+  User,
+} from '../types'
+import { hotScore } from '../lib/sort'
 
 export const users: User[] = [
-  currentUser,
   {
     id: 'u-1',
     name: '晚风收信人',
     handle: 'wanfeng',
     avatarHue: 18,
-    bio: '',
+    bio: '把练习室直拍看成书面作业。',
+    role: 'member',
   },
   {
     id: 'u-2',
     name: '银轨旁的灯',
     handle: 'silvertrack',
     avatarHue: 280,
-    bio: '',
+    bio: '喜欢做灯海拼贴，不卖周边。',
+    role: 'member',
   },
   {
     id: 'u-3',
     name: '北岸观测站',
     handle: 'north_obs',
     avatarHue: 152,
-    bio: '',
+    bio: '现场侧拍，只记录虚构舞台。',
+    role: 'member',
   },
   {
     id: 'u-official-lin',
     name: '林澈工作室',
     handle: 'linche_studio',
     avatarHue: 42,
-    bio: '',
+    bio: '林澈社区的官方账号。',
+    role: 'official',
   },
   {
     id: 'u-official-beichen',
     name: '北辰七号官方',
     handle: 'beichen7',
     avatarHue: 220,
-    bio: '',
+    bio: '北辰七号社区的官方账号。',
+    role: 'official',
+  },
+  {
+    id: 'u-official-su',
+    name: '苏晚晚工作室',
+    handle: 'suwan_studio',
+    avatarHue: 330,
+    bio: '苏晚晚社区的官方账号。',
+    role: 'official',
+  },
+  {
+    id: 'u-official-jing',
+    name: '镜海乐队',
+    handle: 'jinghai_band',
+    avatarHue: 168,
+    bio: '镜海乐队的官方账号。',
+    role: 'official',
+  },
+  {
+    id: 'u-official-aleya',
+    name: '阿莱娅企划',
+    handle: 'aleya_studio',
+    avatarHue: 250,
+    bio: '阿莱娅社区的官方账号。',
+    role: 'official',
   },
 ]
 
@@ -51,7 +81,7 @@ export const communities: Community[] = [
   {
     id: 'c-linche',
     name: '林澈',
-    aliases: ['Lin Che', '澈澈'],
+    aliases: ['Lin Che', '澈澈', 'linche'],
     kind: 'solo',
     tagline: '独立创作人，城市民谣与夜间舞台。',
     coverHue: 28,
@@ -61,7 +91,7 @@ export const communities: Community[] = [
   {
     id: 'c-beichen',
     name: '北辰七号',
-    aliases: ['Beichen7', '北辰'],
+    aliases: ['Beichen7', '北辰', 'beichen'],
     kind: 'group',
     tagline: '七人流行团体，舞台编舞与粉丝信箱。',
     coverHue: 210,
@@ -71,7 +101,7 @@ export const communities: Community[] = [
   {
     id: 'c-suwan',
     name: '苏晚晚',
-    aliases: ['Su Wanwan', '晚晚'],
+    aliases: ['Su Wanwan', '晚晚', 'suwan'],
     kind: 'solo',
     tagline: '影视与舞台双栖，温柔系声线。',
     coverHue: 330,
@@ -81,17 +111,17 @@ export const communities: Community[] = [
   {
     id: 'c-jinghai',
     name: '镜海乐队',
-    aliases: ['Jinghai', '镜海'],
+    aliases: ['Jinghai', '镜海', 'jinghai'],
     kind: 'group',
     tagline: '独立摇滚，海风与回声采样。',
     coverHue: 168,
     memberCount: 6104,
-    officialNote: '巡演城市征集进行中。',
+    officialNote: '巡演城市仍是虚构日程，地点有过一次调整。',
   },
   {
     id: 'c-aleya',
     name: '阿莱娅',
-    aliases: ['Aleya', '阿莱'],
+    aliases: ['Aleya', '阿莱', 'aleya'],
     kind: 'solo',
     tagline: '电子流行与太空感视觉企划。',
     coverHue: 250,
@@ -100,13 +130,14 @@ export const communities: Community[] = [
   },
 ]
 
-const hoursAgo = (h: number) =>
-  new Date(Date.now() - h * 60 * 60 * 1000).toISOString()
+const hoursAgo = (h: number) => new Date(Date.now() - h * 60 * 60 * 1000).toISOString()
 
-export const seedJoinedIds: string[] = ['c-beichen']
+function makePost(post: Omit<Post, 'heat'>): Post {
+  return { ...post, heat: hotScore(post) }
+}
 
 export const seedPosts: Post[] = [
-  {
+  makePost({
     id: 'p-1',
     communityId: 'c-beichen',
     authorId: 'u-1',
@@ -117,9 +148,8 @@ export const seedPosts: Post[] = [
     likeCount: 86,
     likedByMe: false,
     commentCount: 2,
-    heat: 280,
-  },
-  {
+  }),
+  makePost({
     id: 'p-2',
     communityId: 'c-beichen',
     authorId: 'u-2',
@@ -128,52 +158,48 @@ export const seedPosts: Post[] = [
     imageUrl: 'https://picsum.photos/seed/orbit-beichen-lights/900/1100',
     createdAt: hoursAgo(8),
     likeCount: 142,
-    likedByMe: true,
+    likedByMe: false,
     commentCount: 1,
-    heat: 420,
-  },
-  {
+  }),
+  makePost({
     id: 'p-3',
     communityId: 'c-beichen',
     authorId: 'u-official-beichen',
     kind: 'text',
     title: '官方：练习室直拍合集',
-    body: '本周练习室直拍已上传至官方动态，欢迎转发热议，请勿搬运无水印素材。',
+    body: '本周练习室直拍已上传至官方动态。欢迎转发热议，请勿把无水印素材拿到社区外传播。',
     createdAt: hoursAgo(12),
     likeCount: 510,
     likedByMe: false,
     commentCount: 0,
     isOfficial: true,
-    heat: 1600,
-  },
-  {
+  }),
+  makePost({
     id: 'p-4',
     communityId: 'c-linche',
     authorId: 'u-3',
     kind: 'photo',
-    body: '现场侧拍：舞台边缘那一圈轨道灯。',
+    body: '现场侧拍：舞台边缘那一圈轨道灯。林澈唱到副歌时灯环亮了。',
     imageUrl: 'https://picsum.photos/seed/orbit-linche-stage/900/1200',
     createdAt: hoursAgo(20),
     likeCount: 67,
     likedByMe: false,
     commentCount: 0,
-    heat: 190,
-  },
-  {
+  }),
+  makePost({
     id: 'p-5',
     communityId: 'c-linche',
     authorId: 'u-official-lin',
     kind: 'text',
     title: '官方：新单曲试听',
-    body: '《轨道灯》30 秒试听已放出。完整版稍后在官方渠道同步。',
+    body: '《轨道灯》30 秒试听已放出。完整版稍后在官方渠道同步，社区里先放公告。',
     createdAt: hoursAgo(30),
     likeCount: 320,
     likedByMe: false,
     commentCount: 0,
     isOfficial: true,
-    heat: 980,
-  },
-  {
+  }),
+  makePost({
     id: 'p-6',
     communityId: 'c-aleya',
     authorId: 'u-1',
@@ -184,8 +210,94 @@ export const seedPosts: Post[] = [
     likeCount: 44,
     likedByMe: false,
     commentCount: 0,
-    heat: 130,
-  },
+  }),
+  makePost({
+    id: 'p-7',
+    communityId: 'c-suwan',
+    authorId: 'u-2',
+    kind: 'text',
+    title: '杂志预告的封面色调很克制',
+    body: '苏晚晚这组预告几乎只有黑白和一点暖灰。有人觉得像夜戏定妆吗？',
+    createdAt: hoursAgo(9),
+    likeCount: 38,
+    likedByMe: false,
+    commentCount: 0,
+  }),
+  makePost({
+    id: 'p-8',
+    communityId: 'c-suwan',
+    authorId: 'u-official-su',
+    kind: 'text',
+    title: '官方：封面预告',
+    body: '新杂志封面预告已发布。社区只同步消息，不提供购买链接。',
+    createdAt: hoursAgo(16),
+    likeCount: 120,
+    likedByMe: false,
+    commentCount: 0,
+    isOfficial: true,
+  }),
+  makePost({
+    id: 'p-9',
+    communityId: 'c-jinghai',
+    authorId: 'u-3',
+    kind: 'text',
+    title: '巡演还是想听那首海风采样',
+    body: '镜海乐队如果把采样放在安可，室内场应该更清楚。地点变更之后有人重排歌单吗？',
+    createdAt: hoursAgo(14),
+    likeCount: 21,
+    likedByMe: false,
+    commentCount: 0,
+  }),
+  makePost({
+    id: 'p-10',
+    communityId: 'c-jinghai',
+    authorId: 'u-official-jing',
+    kind: 'text',
+    title: '官方：巡演地点调整',
+    body: '虚构巡演中的海边舞台改为海雾现场室内。日历上的这条会标成有变更，不含购票。',
+    createdAt: hoursAgo(26),
+    likeCount: 64,
+    likedByMe: false,
+    commentCount: 0,
+    isOfficial: true,
+  }),
+  makePost({
+    id: 'p-11',
+    communityId: 'c-aleya',
+    authorId: 'u-official-aleya',
+    kind: 'text',
+    title: '官方：视觉短片第二集',
+    body: '视觉概念短片第二集已更新。放映信息见本社区活动日历。',
+    createdAt: hoursAgo(18),
+    likeCount: 205,
+    likedByMe: false,
+    commentCount: 0,
+    isOfficial: true,
+  }),
+  makePost({
+    id: 'p-12',
+    communityId: 'c-aleya',
+    authorId: 'u-2',
+    kind: 'photo',
+    body: '用短片静帧做的灰阶拼贴，不是官方海报。',
+    imageUrl: 'https://picsum.photos/seed/orbit-aleya-still/900/1100',
+    createdAt: hoursAgo(7),
+    likeCount: 53,
+    likedByMe: false,
+    commentCount: 0,
+  }),
+  makePost({
+    id: 'p-13',
+    communityId: 'c-suwan',
+    authorId: 'u-3',
+    kind: 'photo',
+    body: '晚风会客厅窗外的灯，借给苏晚晚生日预告当背景。',
+    imageUrl: 'https://picsum.photos/seed/orbit-suwan-lamp/900/1100',
+    createdAt: hoursAgo(11),
+    likeCount: 29,
+    likedByMe: false,
+    commentCount: 0,
+  }),
 ]
 
 export const seedComments: Comment[] = [
@@ -217,38 +329,184 @@ export const seedComments: Comment[] = [
     body: '配色好克制，想做成印物封面。',
     createdAt: hoursAgo(6),
     likeCount: 9,
-    likedByMe: true,
+    likedByMe: false,
   },
 ]
 
-export const seedNotices: Notice[] = [
-  {
-    id: 'n-1',
-    kind: 'like',
-    title: '银轨旁的灯 赞了你关注的帖子',
-    body: '自制应援灯海拼贴',
-    createdAt: hoursAgo(1),
-    read: false,
-    href: '/post/p-2',
-  },
-  {
-    id: 'n-2',
-    kind: 'announce',
-    title: '北辰七号 官方公告',
-    body: '练习室直拍合集已更新',
-    createdAt: hoursAgo(12),
-    read: true,
-    href: '/community/c-beichen?tab=official',
-  },
-]
-
-export function userMap() {
-  return Object.fromEntries(users.map((u) => [u.id, u])) as Record<string, User>
+function atDay(offset: number, hour: number, minute = 0): string {
+  const date = new Date()
+  date.setDate(date.getDate() + offset)
+  date.setHours(hour, minute, 0, 0)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(hour)}:${pad(minute)}:00`
 }
 
-export function communityMap() {
-  return Object.fromEntries(communities.map((c) => [c.id, c])) as Record<
-    string,
-    Community
-  >
+export const calendarEvents: CalendarEvent[] = [
+  {
+    id: 'e-su-bday',
+    communityId: 'c-suwan',
+    title: '苏晚晚生日小聚',
+    type: 'birthday',
+    startAt: atDay(1, 19),
+    location: '晚风会客厅',
+    source: '苏晚晚工作室',
+    status: 'confirmed',
+    note: '虚构生日聚会，只在社区里同步时间与地点。',
+  },
+  {
+    id: 'e-aleya-screen',
+    communityId: 'c-aleya',
+    title: '视觉短片第二集放映',
+    type: 'other',
+    startAt: atDay(2, 20, 30),
+    location: '星环视觉馆',
+    source: '阿莱娅企划',
+    status: 'confirmed',
+    note: '社区放映信息，不含购票或入场核销。',
+  },
+  {
+    id: 'e-beichen-meet',
+    communityId: 'c-beichen',
+    title: '北辰七号见面会',
+    type: 'fanmeet',
+    startAt: atDay(6, 15),
+    location: '待定',
+    source: '北辰七号官方',
+    status: 'tentative',
+    note: '地点尚未确定，确定后会改这条的状态，而不是另开购票。',
+  },
+  {
+    id: 'e-aleya-meet',
+    communityId: 'c-aleya',
+    title: '阿莱娅见面会',
+    type: 'fanmeet',
+    startAt: atDay(11, 18),
+    location: '星环视觉馆',
+    source: '阿莱娅企划',
+    status: 'confirmed',
+    note: '虚构见面会，只展示时间、地点和来源。',
+  },
+  {
+    id: 'e-lin-bday',
+    communityId: 'c-linche',
+    title: '林澈生日',
+    type: 'birthday',
+    startAt: atDay(18, 12),
+    location: '澄湾',
+    source: '林澈工作室',
+    status: 'confirmed',
+    note: '工作室公布的生日日期，没有线下售票。',
+  },
+  {
+    id: 'e-beichen-show',
+    communityId: 'c-beichen',
+    title: '北辰七号舞台演出',
+    type: 'concert',
+    startAt: atDay(22, 19, 30),
+    location: '北港演艺中心',
+    source: '北辰七号官方行程',
+    status: 'confirmed',
+    note: '日历只保留演出信息。',
+  },
+  {
+    id: 'e-jing-tour',
+    communityId: 'c-jinghai',
+    title: '镜海乐队海风专场',
+    type: 'concert',
+    startAt: atDay(27, 20),
+    location: '海雾现场',
+    source: '镜海乐队巡演表',
+    status: 'changed',
+    note: '原定海边露天舞台，已改为海雾现场室内。',
+  },
+  {
+    id: 'e-lin-show',
+    communityId: 'c-linche',
+    title: '林澈《轨道灯》专场',
+    type: 'concert',
+    startAt: atDay(36, 19, 30),
+    location: '澄湾体育馆',
+    source: '林澈工作室巡演修订',
+    status: 'changed',
+    note: '场地由澄湾小剧场改为澄湾体育馆。',
+  },
+]
+
+export function welcomeNotices(): Notice[] {
+  const now = Date.now()
+  return [
+    {
+      id: `wn-like-${now}`,
+      kind: 'like',
+      title: '银轨旁的灯 赞了讨论',
+      body: '自制应援灯海拼贴',
+      createdAt: new Date(now - 60 * 60 * 1000).toISOString(),
+      read: false,
+      href: '/post/p-2',
+      communityId: 'c-beichen',
+    },
+    {
+      id: `wn-reply-${now}`,
+      kind: 'reply',
+      title: '北岸观测站 回复了评论',
+      body: '求带标注！尤其是侧翼两个人换位那段。',
+      createdAt: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
+      read: false,
+      href: '/post/p-1',
+      communityId: 'c-beichen',
+    },
+    {
+      id: `wn-comment-${now}`,
+      kind: 'comment',
+      title: '晚风收信人 评论了讨论',
+      body: '我有一版草图，晚些传相册。',
+      createdAt: new Date(now - 3 * 60 * 60 * 1000).toISOString(),
+      read: true,
+      href: '/post/p-1',
+      communityId: 'c-beichen',
+    },
+    {
+      id: `wn-ann-${now}`,
+      kind: 'announce',
+      title: '北辰七号 官方动态',
+      body: '练习室直拍合集已更新',
+      createdAt: new Date(now - 12 * 60 * 60 * 1000).toISOString(),
+      read: false,
+      href: '/community/c-beichen?tab=official',
+      communityId: 'c-beichen',
+    },
+  ]
+}
+
+export function sampleThread(userId: string): {
+  conversation: Conversation
+  messages: DirectMessage[]
+} {
+  const conversationId = `cv-sample-${userId}`
+  const later = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()
+  const earlier = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString()
+  return {
+    conversation: {
+      id: conversationId,
+      participantIds: [userId, 'u-1'],
+      updatedAt: later,
+      lastReadAt: {},
+    },
+    messages: [
+      {
+        id: `${conversationId}-a`,
+        conversationId,
+        authorId: 'u-1',
+        body: '你好，我是晚风收信人。北辰七号练习室直拍你看了吗？',
+        createdAt: earlier,
+      },
+      {
+        id: `${conversationId}-b`,
+        conversationId,
+        authorId: 'u-1',
+        body: '这是一条示例私聊，可以直接回复。成员之间的私聊，不是付费艺人信箱。',
+        createdAt: later,
+      },
+    ],
+  }
 }

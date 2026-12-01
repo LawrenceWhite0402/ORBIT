@@ -1,351 +1,307 @@
 import {
   createContext,
-  useCallback,
   useContext,
+  useEffect,
   useMemo,
   useReducer,
   type ReactNode,
 } from 'react'
-import {
-  communities,
-  currentUser,
-  seedComments,
-  seedJoinedIds,
-  seedNotices,
-  seedPosts,
-  users,
-} from '../data/seed'
-import { computeHeat } from '../lib/sort'
-import type { Comment, Community, Notice, Post, User } from '../types'
-
-interface OrbitState {
-  users: User[]
-  communities: Community[]
-  posts: Post[]
-  comments: Comment[]
-  joinedIds: string[]
-  notices: Notice[]
-  toast: string | null
-}
-
-type Action =
-  | { type: 'JOIN'; communityId: string }
-  | { type: 'LEAVE'; communityId: string }
-  | { type: 'TOGGLE_LIKE_POST'; postId: string }
-  | { type: 'TOGGLE_LIKE_COMMENT'; commentId: string }
-  | {
-      type: 'ADD_POST'
-      payload: {
-        communityId: string
-        kind: 'text' | 'photo'
-        title?: string
-        body: string
-        imageUrl?: string
-      }
-    }
-  | {
-      type: 'ADD_COMMENT'
-      payload: { postId: string; body: string; parentId?: string | null }
-    }
-  | { type: 'MARK_NOTICE_READ'; noticeId: string }
-  | { type: 'SET_TOAST'; message: string | null }
-
-function bumpCommunityMembers(
-  list: Community[],
-  communityId: string,
-  delta: number,
-): Community[] {
-  return list.map((c) =>
-    c.id === communityId
-      ? { ...c, memberCount: Math.max(0, c.memberCount + delta) }
-      : c,
-  )
-}
-
-function reducer(state: OrbitState, action: Action): OrbitState {
-  switch (action.type) {
-    case 'JOIN': {
-      if (state.joinedIds.includes(action.communityId)) return state
-      const community = state.communities.find((c) => c.id === action.communityId)
-      return {
-        ...state,
-        joinedIds: [action.communityId, ...state.joinedIds],
-        communities: bumpCommunityMembers(state.communities, action.communityId, 1),
-        toast: community ? `已加入「${community.name}」` : '已加入',
-        notices: [
-          {
-            id: `n-${Date.now()}`,
-            kind: 'announce',
-            title: `已加入 ${community?.name ?? '社区'}`,
-            body: '首页将开始汇聚该社区更新',
-            createdAt: new Date().toISOString(),
-            read: false,
-            href: `/community/${action.communityId}`,
-          },
-          ...state.notices,
-        ],
-      }
-    }
-    case 'LEAVE': {
-      if (!state.joinedIds.includes(action.communityId)) return state
-      const community = state.communities.find((c) => c.id === action.communityId)
-      return {
-        ...state,
-        joinedIds: state.joinedIds.filter((id) => id !== action.communityId),
-        communities: bumpCommunityMembers(state.communities, action.communityId, -1),
-        toast: community ? `已退出「${community.name}」` : '已退出',
-      }
-    }
-    case 'TOGGLE_LIKE_POST': {
-      return {
-        ...state,
-        posts: state.posts.map((p) => {
-          if (p.id !== action.postId) return p
-          const likedByMe = !p.likedByMe
-          const likeCount = p.likeCount + (likedByMe ? 1 : -1)
-          const next = { ...p, likedByMe, likeCount }
-          return { ...next, heat: computeHeat(next) }
-        }),
-      }
-    }
-    case 'TOGGLE_LIKE_COMMENT': {
-      return {
-        ...state,
-        comments: state.comments.map((c) => {
-          if (c.id !== action.commentId) return c
-          const likedByMe = !c.likedByMe
-          return {
-            ...c,
-            likedByMe,
-            likeCount: c.likeCount + (likedByMe ? 1 : -1),
-          }
-        }),
-      }
-    }
-    case 'ADD_POST': {
-      const createdAt = new Date().toISOString()
-      const post: Post = {
-        id: `p-${Date.now()}`,
-        communityId: action.payload.communityId,
-        authorId: currentUser.id,
-        kind: action.payload.kind,
-        title: action.payload.title,
-        body: action.payload.body,
-        imageUrl: action.payload.imageUrl,
-        createdAt,
-        likeCount: 0,
-        likedByMe: false,
-        commentCount: 0,
-        heat: computeHeat({ likeCount: 0, commentCount: 0, createdAt }),
-      }
-      const community = state.communities.find((c) => c.id === action.payload.communityId)
-      return {
-        ...state,
-        posts: [post, ...state.posts],
-        toast:
-          action.payload.kind === 'photo'
-            ? `照片已发到「${community?.name ?? '社区'}」相册`
-            : `帖子已发到「${community?.name ?? '社区'}」讨论`,
-      }
-    }
-    case 'ADD_COMMENT': {
-      const comment: Comment = {
-        id: `cm-${Date.now()}`,
-        postId: action.payload.postId,
-        authorId: currentUser.id,
-        parentId: action.payload.parentId ?? null,
-        body: action.payload.body,
-        createdAt: new Date().toISOString(),
-        likeCount: 0,
-        likedByMe: false,
-      }
-      return {
-        ...state,
-        comments: [...state.comments, comment],
-        posts: state.posts.map((p) => {
-          if (p.id !== action.payload.postId) return p
-          const next = { ...p, commentCount: p.commentCount + 1 }
-          return { ...next, heat: computeHeat(next) }
-        }),
-        toast: action.payload.parentId ? '已回复' : '已评论',
-      }
-    }
-    case 'MARK_NOTICE_READ': {
-      return {
-        ...state,
-        notices: state.notices.map((n) =>
-          n.id === action.noticeId ? { ...n, read: true } : n,
-        ),
-      }
-    }
-    case 'SET_TOAST':
-      return { ...state, toast: action.message }
-    default:
-      return state
-  }
-}
+import { calendarEvents } from '../data/seed'
+import { createUser, normalizeIdentifier, validateAuth } from '../lib/auth'
+import { bumpDbEpoch, dbEpoch, idbGet, idbSetIfEpoch, STATE_KEY } from '../lib/db'
+import { nid } from '../lib/id'
+import { publicUrl } from '../lib/publicUrl'
+import { isBlockedPair } from '../lib/visibility'
+import type {
+  Account,
+  AuthMethod,
+  CalendarEvent,
+  Comment,
+  Community,
+  Conversation,
+  DirectMessage,
+  Notice,
+  PersistedOrbit,
+  Post,
+  Report,
+  User,
+} from '../types'
+import { createInitialState, reducer, serialize, type OrbitState } from './reducer'
 
 interface OrbitContextValue extends OrbitState {
-  me: User
+  me: User | null
+  account: Account | null
+  events: CalendarEvent[]
+  notices: Notice[]
+  joinedIds: string[]
+  blockedIds: string[]
+  mutedIds: string[]
+  reminderIds: string[]
+  myConversations: Conversation[]
   isJoined: (communityId: string) => boolean
   getUser: (id: string) => User | undefined
   getCommunity: (id: string) => Community | undefined
   getPost: (id: string) => Post | undefined
+  getEvent: (id: string) => CalendarEvent | undefined
+  login: (
+    identifier: string,
+    method: AuthMethod,
+    code: string,
+  ) => { ok: true } | { ok: false; error: string }
+  logout: () => void
+  updateProfile: (patch: { name: string; bio: string; avatarUrl?: string }) => void
   join: (communityId: string) => void
   leave: (communityId: string) => void
   toggleLikePost: (postId: string) => void
   toggleLikeComment: (commentId: string) => void
-  addPost: (payload: {
+  addPost: (input: {
     communityId: string
     kind: 'text' | 'photo'
     title?: string
     body: string
     imageUrl?: string
-  }) => string
-  addComment: (payload: {
+  }) => string | null
+  updatePost: (input: {
     postId: string
+    title?: string
     body: string
-    parentId?: string | null
+    imageUrl?: string
   }) => void
+  addComment: (input: { postId: string; body: string; parentId?: string | null }) => void
   markNoticeRead: (noticeId: string) => void
+  toggleMute: (communityId: string) => void
+  toggleReminder: (eventId: string) => void
+  toggleAdmin: () => void
+  blockUser: (userId: string) => void
+  unblockUser: (userId: string) => void
+  report: (input: { targetType: 'post' | 'user'; targetId: string; reason: string }) => void
+  resolveReport: (reportId: string, resolution: 'hide' | 'dismiss') => void
+  togglePin: (postId: string) => void
+  toggleFeature: (postId: string) => void
+  openDirectMessage: (otherUserId: string) => string | null
+  sendDirectMessage: (conversationId: string, body: string, imageUrl?: string) => void
+  markConversationRead: (conversationId: string) => void
+  resetDemo: () => void
   clearToast: () => void
-  homeFeed: Post[]
-  searchCommunities: (q: string) => Community[]
 }
 
 const OrbitContext = createContext<OrbitContextValue | null>(null)
 
-const initialState: OrbitState = {
-  users,
-  communities,
-  posts: seedPosts,
-  comments: seedComments,
-  joinedIds: seedJoinedIds,
-  notices: seedNotices,
-  toast: null,
+function mine<T>(map: Record<string, T>, userId: string | null): T | undefined {
+  if (!userId) return undefined
+  return map[userId]
 }
 
 export function OrbitProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, initialState)
+  const [state, dispatch] = useReducer(reducer, undefined, createInitialState)
 
-  const getUser = useCallback(
-    (id: string) => state.users.find((u) => u.id === id),
-    [state.users],
-  )
-  const getCommunity = useCallback(
-    (id: string) => state.communities.find((c) => c.id === id),
-    [state.communities],
-  )
-  const getPost = useCallback(
-    (id: string) => state.posts.find((p) => p.id === id),
-    [state.posts],
-  )
-  const isJoined = useCallback(
-    (communityId: string) => state.joinedIds.includes(communityId),
-    [state.joinedIds],
-  )
-
-  const join = useCallback((communityId: string) => {
-    dispatch({ type: 'JOIN', communityId })
-  }, [])
-  const leave = useCallback((communityId: string) => {
-    dispatch({ type: 'LEAVE', communityId })
-  }, [])
-  const toggleLikePost = useCallback((postId: string) => {
-    dispatch({ type: 'TOGGLE_LIKE_POST', postId })
-  }, [])
-  const toggleLikeComment = useCallback((commentId: string) => {
-    dispatch({ type: 'TOGGLE_LIKE_COMMENT', commentId })
-  }, [])
-  const addPost = useCallback(
-    (payload: {
-      communityId: string
-      kind: 'text' | 'photo'
-      title?: string
-      body: string
-      imageUrl?: string
-    }) => {
-      const id = `p-${Date.now()}`
-      dispatch({ type: 'ADD_POST', payload })
-      return id
-    },
-    [],
-  )
-  const addComment = useCallback(
-    (payload: { postId: string; body: string; parentId?: string | null }) => {
-      dispatch({ type: 'ADD_COMMENT', payload })
-    },
-    [],
-  )
-  const markNoticeRead = useCallback((noticeId: string) => {
-    dispatch({ type: 'MARK_NOTICE_READ', noticeId })
-  }, [])
-  const clearToast = useCallback(() => {
-    dispatch({ type: 'SET_TOAST', message: null })
-  }, [])
-
-  const homeFeed = useMemo(() => {
-    const joined = new Set(state.joinedIds)
-    const mine = state.posts.filter(
-      (p) => joined.has(p.communityId) && !p.isOfficial,
-    )
-    const recommended = state.posts.filter(
-      (p) => !joined.has(p.communityId) && !p.isOfficial,
-    )
-    return [...mine, ...recommended].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    )
-  }, [state.posts, state.joinedIds])
-
-  const searchCommunities = useCallback(
-    (q: string) => {
-      const query = q.trim().toLowerCase()
-      if (!query) return state.communities
-      return state.communities.filter((c) => {
-        const bag = [c.name, ...c.aliases, c.tagline].join(' ').toLowerCase()
-        return bag.includes(query)
+  useEffect(() => {
+    let cancel = false
+    idbGet<PersistedOrbit>(STATE_KEY)
+      .then((saved) => {
+        if (cancel) return
+        dispatch({ type: 'BOOT', payload: saved ?? null })
       })
-    },
-    [state.communities],
-  )
+      .catch(() => {
+        if (!cancel) dispatch({ type: 'BOOT', payload: null })
+      })
+    return () => {
+      cancel = true
+    }
+  }, [])
 
-  const value = useMemo<OrbitContextValue>(
-    () => ({
+  useEffect(() => {
+    if (!state.booted) return
+    const ep = dbEpoch()
+    const snapshot = serialize(state)
+    const write = () => {
+      void idbSetIfEpoch(STATE_KEY, snapshot, ep).catch(() => {})
+    }
+    const timer = window.setTimeout(write, 80)
+    window.addEventListener('pagehide', write)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pagehide', write)
+    }
+  }, [state])
+
+  const value = useMemo<OrbitContextValue>(() => {
+    const me = state.users.find((user) => user.id === state.sessionUserId) ?? null
+    const account =
+      state.accounts.find((item) => item.userId === state.sessionUserId) ?? null
+    const joinedIds = mine(state.joinedByUser, state.sessionUserId) ?? []
+    const blockedIds = mine(state.blockedByUser, state.sessionUserId) ?? []
+    const mutedIds = mine(state.mutedByUser, state.sessionUserId) ?? []
+    const reminderIds = mine(state.remindersByUser, state.sessionUserId) ?? []
+    const notices = (mine(state.noticesByUser, state.sessionUserId) ?? []).filter(
+      (notice) => !notice.communityId || !mutedIds.includes(notice.communityId),
+    )
+    const myConversations = state.sessionUserId
+      ? state.conversations
+          .filter((conversation) =>
+            conversation.participantIds.includes(state.sessionUserId as string),
+          )
+          .sort(
+            (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+          )
+      : []
+
+    return {
       ...state,
-      me: currentUser,
-      isJoined,
-      getUser,
-      getCommunity,
-      getPost,
-      join,
-      leave,
-      toggleLikePost,
-      toggleLikeComment,
-      addPost,
-      addComment,
-      markNoticeRead,
-      clearToast,
-      homeFeed,
-      searchCommunities,
-    }),
-    [
-      state,
-      isJoined,
-      getUser,
-      getCommunity,
-      getPost,
-      join,
-      leave,
-      toggleLikePost,
-      toggleLikeComment,
-      addPost,
-      addComment,
-      markNoticeRead,
-      clearToast,
-      homeFeed,
-      searchCommunities,
-    ],
-  )
+      me,
+      account,
+      events: calendarEvents,
+      notices,
+      joinedIds,
+      blockedIds,
+      mutedIds,
+      reminderIds,
+      myConversations,
+      isJoined: (communityId) => joinedIds.includes(communityId),
+      getUser: (id) => state.users.find((user) => user.id === id),
+      getCommunity: (id) => state.communities.find((community) => community.id === id),
+      getPost: (id) => state.posts.find((post) => post.id === id),
+      getEvent: (id) => calendarEvents.find((event) => event.id === id),
+      login: (identifier, method, code) => {
+        const error = validateAuth(identifier, method, code)
+        if (error) return { ok: false, error }
+        const normalized = normalizeIdentifier(identifier, method)
+        const existing = state.accounts.find(
+          (item) => item.method === method && item.identifier === normalized,
+        )
+        if (existing) {
+          dispatch({ type: 'LOGIN', userId: existing.userId })
+          return { ok: true }
+        }
+        const user = createUser(normalized, method)
+        const created: Account = {
+          id: nid('acct'),
+          userId: user.id,
+          method,
+          identifier: normalized,
+          createdAt: new Date().toISOString(),
+        }
+        dispatch({ type: 'REGISTER', user, account: created })
+        return { ok: true }
+      },
+      logout: () => dispatch({ type: 'LOGOUT' }),
+      updateProfile: (patch) => dispatch({ type: 'UPDATE_PROFILE', ...patch }),
+      join: (communityId) => dispatch({ type: 'JOIN', communityId }),
+      leave: (communityId) => dispatch({ type: 'LEAVE', communityId }),
+      toggleLikePost: (postId) => dispatch({ type: 'TOGGLE_LIKE_POST', postId }),
+      toggleLikeComment: (commentId) =>
+        dispatch({ type: 'TOGGLE_LIKE_COMMENT', commentId }),
+      addPost: (input) => {
+        if (!state.sessionUserId) return null
+        const createdAt = new Date().toISOString()
+        const post: Post = {
+          id: nid('p'),
+          communityId: input.communityId,
+          authorId: state.sessionUserId,
+          kind: input.kind,
+          title: input.title?.trim() || undefined,
+          body: input.body.trim(),
+          imageUrl: input.imageUrl,
+          createdAt,
+          likeCount: 0,
+          likedByMe: false,
+          commentCount: 0,
+          heat: 0,
+        }
+        dispatch({ type: 'ADD_POST', post })
+        return post.id
+      },
+      updatePost: (input) => dispatch({ type: 'UPDATE_POST', ...input }),
+      addComment: (input) => {
+        if (!state.sessionUserId) return
+        const comment: Comment = {
+          id: nid('cm'),
+          postId: input.postId,
+          authorId: state.sessionUserId,
+          parentId: input.parentId ?? null,
+          body: input.body.trim(),
+          createdAt: new Date().toISOString(),
+          likeCount: 0,
+          likedByMe: false,
+        }
+        dispatch({ type: 'ADD_COMMENT', comment })
+      },
+      markNoticeRead: (noticeId) => dispatch({ type: 'MARK_NOTICE_READ', noticeId }),
+      toggleMute: (communityId) => dispatch({ type: 'TOGGLE_MUTE', communityId }),
+      toggleReminder: (eventId) => dispatch({ type: 'TOGGLE_REMINDER', eventId }),
+      toggleAdmin: () => dispatch({ type: 'TOGGLE_ADMIN' }),
+      blockUser: (userId) => dispatch({ type: 'BLOCK', userId }),
+      unblockUser: (userId) => dispatch({ type: 'UNBLOCK', userId }),
+      report: (input) => {
+        if (!state.sessionUserId) return
+        const report: Report = {
+          id: nid('rp'),
+          targetType: input.targetType,
+          targetId: input.targetId,
+          reporterId: state.sessionUserId,
+          reason: input.reason,
+          createdAt: new Date().toISOString(),
+          status: 'open',
+        }
+        dispatch({ type: 'REPORT', report })
+      },
+      resolveReport: (reportId, resolution) =>
+        dispatch({ type: 'RESOLVE_REPORT', reportId, resolution }),
+      togglePin: (postId) => dispatch({ type: 'TOGGLE_PIN', postId }),
+      toggleFeature: (postId) => dispatch({ type: 'TOGGLE_FEATURE', postId }),
+      openDirectMessage: (otherUserId) => {
+        const meId = state.sessionUserId
+        if (!meId) return null
+        if (otherUserId === meId) {
+          dispatch({ type: 'SET_TOAST', message: '不能和自己私聊' })
+          return null
+        }
+        if (isBlockedPair(state.blockedByUser, meId, otherUserId)) {
+          dispatch({ type: 'SET_TOAST', message: '你和对方已屏蔽，无法私聊' })
+          return null
+        }
+        const existing = state.conversations.find(
+          (conversation) =>
+            conversation.participantIds.length === 2 &&
+            conversation.participantIds.includes(meId) &&
+            conversation.participantIds.includes(otherUserId),
+        )
+        if (existing) return existing.id
+        const conversationId = nid('cv')
+        dispatch({ type: 'OPEN_DM', conversationId, otherId: otherUserId })
+        return conversationId
+      },
+      sendDirectMessage: (conversationId, body, imageUrl) => {
+        if (!state.sessionUserId) return
+        const text = body.trim()
+        if (!text && !imageUrl) return
+        const message: DirectMessage = {
+          id: nid('dm'),
+          conversationId,
+          authorId: state.sessionUserId,
+          body: text,
+          imageUrl,
+          createdAt: new Date().toISOString(),
+        }
+        dispatch({ type: 'SEND_DM', message })
+      },
+      markConversationRead: (conversationId) =>
+        dispatch({ type: 'MARK_CONVERSATION_READ', conversationId }),
+      resetDemo: () => {
+        bumpDbEpoch()
+        dispatch({ type: 'RESET' })
+      },
+      clearToast: () => dispatch({ type: 'SET_TOAST', message: null }),
+    }
+  }, [state])
+
+  if (!state.booted) {
+    return (
+      <div className="grid h-[100dvh] place-items-center bg-[#0a0a0a]">
+        <img src={publicUrl('orbit-logo.png')} alt="星环" width={72} height={72} />
+      </div>
+    )
+  }
 
   return <OrbitContext.Provider value={value}>{children}</OrbitContext.Provider>
 }

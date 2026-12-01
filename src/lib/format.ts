@@ -1,3 +1,5 @@
+import type { EventStatus, EventType } from '../types'
+
 export function formatCount(n: number): string {
   if (n >= 10000) return `${(n / 10000).toFixed(n >= 100000 ? 0 : 1)}万`
   if (n >= 1000) return `${(n / 1000).toFixed(1)}k`
@@ -17,6 +19,56 @@ export function formatRelativeTime(iso: string): string {
     month: 'numeric',
     day: 'numeric',
   })
+}
+
+export function formatEventWhen(iso: string): string {
+  return new Date(iso).toLocaleString('zh-CN', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+export function eventDayKey(iso: string): string {
+  return iso.slice(0, 10)
+}
+
+export function formatDayLabel(day: string): string {
+  const [y, m, d] = day.split('-').map(Number)
+  if (!y || !m || !d) return day
+  const date = new Date(y, m - 1, d)
+  return date.toLocaleDateString('zh-CN', {
+    month: 'long',
+    day: 'numeric',
+    weekday: 'short',
+  })
+}
+
+export function eventTypeLabel(type: EventType): string {
+  switch (type) {
+    case 'birthday':
+      return '生日'
+    case 'concert':
+      return '演唱会'
+    case 'fanmeet':
+      return '见面会'
+    default:
+      return '其他'
+  }
+}
+
+export function eventStatusLabel(status: EventStatus): string {
+  switch (status) {
+    case 'tentative':
+      return '待定'
+    case 'changed':
+      return '有变更'
+    default:
+      return '已确定'
+  }
 }
 
 /** 黑白灰头像：按 hue 映射到灰度轴，避免彩色 */
