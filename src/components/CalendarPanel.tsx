@@ -12,6 +12,17 @@ import { useOrbit } from '../store/OrbitContext'
 import type { EventType } from '../types'
 import { EmptyState } from './EmptyState'
 
+function calendarDayKey(year: string, month: string, date: string): string {
+  if (!/^\d{4}$/.test(year) || !/^\d{1,2}$/.test(month) || !/^\d{1,2}$/.test(date)) return ''
+  const y = Number(year)
+  const m = Number(month)
+  const d = Number(date)
+  if (m < 1 || m > 12 || d < 1 || d > 31) return ''
+  const parsed = new Date(y, m - 1, d)
+  if (parsed.getFullYear() !== y || parsed.getMonth() !== m - 1 || parsed.getDate() !== d) return ''
+  return `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+}
+
 const kinds: { id: 'all' | EventType; label: string }[] = [
   { id: 'all', label: '全部' },
   { id: 'birthday', label: '生日' },
@@ -28,7 +39,11 @@ export function CalendarPanel({
   titled?: boolean
 }) {
   const { events, communities, joinedIds, me, reminderIds, getCommunity } = useOrbit()
-  const [day, setDay] = useState('')
+  const [year, setYear] = useState('')
+  const [month, setMonth] = useState('')
+  const [date, setDate] = useState('')
+  const day = calendarDayKey(year, month, date)
+  const dateComplete = year !== '' && month !== '' && date !== ''
   const [star, setStar] = useState('')
   const [kind, setKind] = useState<(typeof kinds)[number]['id']>('all')
 
@@ -40,9 +55,11 @@ export function CalendarPanel({
     else list = list.filter((event) => joinedIds.includes(event.communityId))
     if (!communityId && star) list = list.filter((event) => event.communityId === star)
     if (kind !== 'all') list = list.filter((event) => event.type === kind)
-    if (day) list = list.filter((event) => eventDayKey(event.startAt) === day)
+    if (dateComplete) {
+      list = list.filter((event) => day !== '' && eventDayKey(event.startAt) === day)
+    }
     return [...list].sort((a, b) => a.startAt.localeCompare(b.startAt))
-  }, [events, communityId, joinedIds, star, kind, day])
+  }, [events, communityId, joinedIds, star, kind, day, dateComplete])
 
   const groups = useMemo(() => {
     const map = new Map<string, typeof filtered>()
@@ -104,20 +121,49 @@ export function CalendarPanel({
 
       <div className={`${titled ? 'mt-4' : ''} space-y-3`}>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="text-[13px] text-[var(--color-stage-muted)]" htmlFor="event-day">
-            日期
-          </label>
-          <input
-            id="event-day"
+          <span className="text-[13px] text-[var(--color-stage-muted)]">日期</span>
+          <span
             data-testid="calendar-date"
-            type="date"
-            value={day}
-            onChange={(event) => setDay(event.target.value)}
-            className="min-h-11 rounded-xl border border-[#ccc] bg-white px-3 text-[15px] text-[#1c1c1e]"
-          />
+            className="inline-flex flex-wrap items-center gap-1 text-[15px] text-[#1c1c1e]"
+          >
+            <input
+              aria-label="年"
+              inputMode="numeric"
+              placeholder="年"
+              maxLength={4}
+              value={year}
+              onChange={(event) => setYear(event.target.value.replace(/\D/g, '').slice(0, 4))}
+              className="min-h-11 w-[4.5rem] rounded-xl border border-[#ccc] bg-white px-2 text-center text-[15px] text-[#1c1c1e] outline-none placeholder:text-[#8e8e93]"
+            />
+            <span>年</span>
+            <input
+              aria-label="月"
+              inputMode="numeric"
+              placeholder="月"
+              maxLength={2}
+              value={month}
+              onChange={(event) => setMonth(event.target.value.replace(/\D/g, '').slice(0, 2))}
+              className="min-h-11 w-12 rounded-xl border border-[#ccc] bg-white px-2 text-center text-[15px] text-[#1c1c1e] outline-none placeholder:text-[#8e8e93]"
+            />
+            <span>月</span>
+            <input
+              aria-label="日"
+              inputMode="numeric"
+              placeholder="日"
+              maxLength={2}
+              value={date}
+              onChange={(event) => setDate(event.target.value.replace(/\D/g, '').slice(0, 2))}
+              className="min-h-11 w-12 rounded-xl border border-[#ccc] bg-white px-2 text-center text-[15px] text-[#1c1c1e] outline-none placeholder:text-[#8e8e93]"
+            />
+            <span>日</span>
+          </span>
           <button
             type="button"
-            onClick={() => setDay('')}
+            onClick={() => {
+              setYear('')
+              setMonth('')
+              setDate('')
+            }}
             className="min-h-11 rounded-xl px-3 text-[13px] text-[#1c1c1e] underline"
           >
             不限日期

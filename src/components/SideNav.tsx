@@ -7,27 +7,35 @@ import {
   XCircle,
 } from '@phosphor-icons/react'
 import { useMemo, useState, type FormEvent } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { conversationUnread } from '../lib/inbox'
+import { navSection, type NavSection } from '../lib/navSection'
 import { matchCommunities, matchPosts } from '../lib/search'
 import { postVisible } from '../lib/visibility'
 import { useOrbit } from '../store/OrbitContext'
 import { BrandMark } from './BrandMark'
 
-const items = [
-  { to: '/', label: '首页', icon: House, end: true },
-  { to: '/communities', label: '社区', icon: MagnifyingGlass },
-  { to: '/compose', label: '发布', icon: PlusCircle, emphasize: true },
-  { to: '/messages', label: '消息', icon: Bell },
-  { to: '/me', label: '我的', icon: User },
-] as const
+const items: {
+  to: string
+  label: string
+  icon: typeof House
+  id: NavSection
+  emphasize?: boolean
+}[] = [
+  { to: '/', label: '首页', icon: House, id: 'home' },
+  { to: '/communities', label: '社区', icon: MagnifyingGlass, id: 'communities' },
+  { to: '/compose', label: '发布', icon: PlusCircle, id: 'compose', emphasize: true },
+  { to: '/messages', label: '消息', icon: Bell, id: 'messages' },
+  { to: '/me', label: '我的', icon: User, id: 'me' },
+]
 
 export function SideNav() {
-  const navigate = useNavigate()
   const location = useLocation()
   const orbit = useOrbit()
-  const [query, setQuery] = useState('')
-  const [open, setOpen] = useState(false)
+  const section = navSection(location.pathname)
+  const onSearchPage = location.pathname === '/communities'
+  const urlQuery = onSearchPage ? new URLSearchParams(location.search).get('q') ?? '' : ''
+  const searchKey = onSearchPage ? `communities:${urlQuery}` : `off:${location.pathname}`
   const meId = orbit.me?.id
   const unread =
     orbit.notices.filter((notice) => !notice.read).length +
@@ -36,9 +44,59 @@ export function SideNav() {
           conversationUnread(conversation, orbit.messages, meId),
         ).length
       : 0)
-  const onCommunitySurface =
-    location.pathname.startsWith('/community/') ||
-    location.pathname.startsWith('/communities')
+
+  return (
+    <aside className="glass-nav absolute bottom-0 left-0 top-0 z-20 hidden w-[252px] flex-col border-r px-4 py-5 lg:flex">
+      <div className="mb-6 px-1">
+        <BrandMark size={44} withWordmark />
+      </div>
+
+      <SideSearch key={searchKey} initialQuery={urlQuery} />
+
+      <nav className="flex flex-1 flex-col gap-1">
+        {items.map((item) => {
+          const Icon = item.icon
+          const active = section === item.id
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              aria-current={active ? 'page' : undefined}
+              className={`hit-44 flex items-center gap-3 rounded-xl px-3 text-[15px] transition-none active:scale-[0.99] ${
+                active
+                  ? 'nav-active font-semibold'
+                  : item.emphasize
+                    ? 'text-[var(--color-chrome)] hover:bg-white/5'
+                    : 'text-[var(--color-chrome-dim)] hover:bg-white/5 hover:text-[var(--color-chrome)]'
+              }`}
+            >
+              <span className="relative flex h-7 w-7 items-center justify-center">
+                <Icon size={22} weight={active || item.emphasize ? 'fill' : 'regular'} />
+                {item.id === 'messages' && unread > 0 && (
+                  <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-black bg-[#f2f2f7] px-1 text-[11px] font-semibold text-black">
+                    {unread}
+                  </span>
+                )}
+              </span>
+              {item.label}
+            </Link>
+          )
+        })}
+      </nav>
+
+      <p className="mt-4 px-1 text-[11px] leading-relaxed text-[var(--color-chrome-dim)]">
+        草稿 · 第一刀
+      </p>
+    </aside>
+  )
+}
+
+function SideSearch({ initialQuery }: { initialQuery: string }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const orbit = useOrbit()
+  const [query, setQuery] = useState(initialQuery)
+  const [open, setOpen] = useState(false)
 
   const results = useMemo(() => {
     const q = query.trim()
@@ -62,15 +120,11 @@ export function SideNav() {
   const clearSearch = () => {
     setQuery('')
     setOpen(false)
+    if (location.pathname === '/communities') navigate('/communities')
   }
 
   return (
-    <aside className="glass-nav absolute bottom-0 left-0 top-0 z-20 hidden w-[252px] flex-col border-r px-4 py-5 lg:flex">
-      <div className="mb-6 px-1">
-        <BrandMark size={44} withWordmark />
-      </div>
-
-      <form onSubmit={submitSearch} className="relative mb-5">
+    <form onSubmit={submitSearch} className="relative mb-5">
         <label className="search-shell flex items-center gap-2 px-3.5">
           <MagnifyingGlass
             size={17}
@@ -117,7 +171,6 @@ export function SideNav() {
                   className="hit-44 flex w-full items-center gap-2 px-3 text-left hover:bg-white/5"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
-                    setQuery(c.name)
                     setOpen(false)
                     navigate(`/community/${c.id}`)
                   }}
@@ -159,59 +212,6 @@ export function SideNav() {
             </li>
           </ul>
         )}
-      </form>
-
-      <nav className="flex flex-1 flex-col gap-1">
-        {items.map((item) => {
-          const Icon = item.icon
-          const emphasize = 'emphasize' in item && item.emphasize
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={'end' in item ? item.end : false}
-              className={({ isActive }) => {
-                const active =
-                  isActive ||
-                  (item.to === '/communities' && onCommunitySurface)
-                return `hit-44 flex items-center gap-3 rounded-xl px-3 text-[15px] transition active:scale-[0.99] ${
-                  active
-                    ? 'nav-active font-semibold'
-                    : emphasize
-                      ? 'text-[var(--color-chrome)] hover:bg-white/5'
-                      : 'text-[var(--color-chrome-dim)] hover:bg-white/5 hover:text-[var(--color-chrome)]'
-                }`
-              }}
-            >
-              {({ isActive }) => {
-                const active =
-                  isActive ||
-                  (item.to === '/communities' && onCommunitySurface)
-                return (
-                  <>
-                    <span className="relative flex h-7 w-7 items-center justify-center">
-                      <Icon
-                        size={22}
-                        weight={active || emphasize ? 'fill' : 'regular'}
-                      />
-                      {item.to === '/messages' && unread > 0 && (
-                        <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-black bg-[#f2f2f7] px-1 text-[11px] font-semibold text-black">
-                          {unread}
-                        </span>
-                      )}
-                    </span>
-                    {item.label}
-                  </>
-                )
-              }}
-            </NavLink>
-          )
-        })}
-      </nav>
-
-      <p className="mt-4 px-1 text-[11px] leading-relaxed text-[var(--color-chrome-dim)]">
-        草稿 · 第一刀
-      </p>
-    </aside>
+    </form>
   )
 }
